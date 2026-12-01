@@ -437,6 +437,14 @@ html, body {
   .footer-btn {
     font-size: 0.72rem;
     height: 28px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .talk-label {
+    /* Mobile WebKit can composite animated background-clipped text as a box. */
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: var(--color-ink);
+    color: var(--color-ink);
   }
 }
 
