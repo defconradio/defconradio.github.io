@@ -369,8 +369,13 @@ html, body {
   object-fit: contain;
   flex-shrink: 0;
   pointer-events: none;
-  opacity: 0.85;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  opacity: 1;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  filter: none;
+  -webkit-filter: none;
+  transition: transform var(--transition-fast);
 }
 
 .talk-btn:hover .talk-icon {
@@ -453,6 +458,7 @@ html, body {
   }
   .talk-label {
     position: relative;
+    z-index: 1;
     background-image: none;
     -webkit-text-fill-color: rgba(240, 238, 230, 0.65);
     color: rgba(240, 238, 230, 0.65);
