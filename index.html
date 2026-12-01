@@ -10,6 +10,11 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+
+  <!-- iPhone Safari standalone/PWA metadata -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
   <!-- Top Right Radio Player Widget (from valentina) -->
@@ -62,9 +67,9 @@
       </a>
 
       <!-- Let's talk Button (temporary mailto, future chat component trigger) -->
-      <a href="mailto:oblivion@defcon.lat" id="talkBtn" class="footer-btn talk-btn" aria-label="Let's talk">
-        <img src="assets/icons/apple-touch-icon.png" alt="" class="talk-icon" width="15" height="15">
-        <span class="talk-label" data-text="Let's talk">Let's talk</span>
+      <a href="mailto:oblivion@defcon.lat" id="talkBtn" class="footer-btn talk-btn" aria-label="Let's talk" data-darkreader-ignore>
+        <img src="assets/icons/apple-touch-icon.png" alt="" class="talk-icon" width="15" height="15" data-darkreader-ignore>
+        <span class="talk-label" data-text="Let's talk" data-darkreader-ignore>Let's talk</span>
       </a>
     </div>
   </footer>

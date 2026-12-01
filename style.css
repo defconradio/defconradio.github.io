@@ -225,7 +225,7 @@ html, body {
   animation: walk 0.8s steps(6) infinite;
   position: absolute;
   bottom: 34px;
-  left: calc(50% - 56px + 13px);
+  left: calc(50% - 56px + 20px);
   z-index: 3;
 }
 
@@ -246,7 +246,7 @@ html, body {
    ========================================================================== */
 .site-footer {
   position: fixed;
-  bottom: 16px;
+  bottom: 32px;
   left: 0;
   width: 100%;
   z-index: 100;
@@ -400,7 +400,7 @@ html, body {
 
 @media (max-width: 480px) {
   .site-footer {
-    bottom: 12px;
+    bottom: 32px;
     padding: 0 12px;
   }
   .footer-container {
@@ -495,5 +495,17 @@ html, body {
   z-index: 2;
   background: transparent;
   animation: none;
+}
+
+@media (orientation: landscape), (prefers-color-scheme: dark) {
+  .talk-label {
+    background-image: none;
+    -webkit-text-fill-color: #f0eee6;
+    color: #f0eee6;
+  }
+
+  .talk-label::after {
+    display: none;
+  }
 }
 

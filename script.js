@@ -5,6 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initRadioPlayer();
+  initMobileFullscreen();
 });
 
 /**
@@ -111,6 +112,54 @@ function initRadioPlayer() {
       playStream();
     } else {
       pauseStream();
+    }
+  });
+}
+
+/**
+ * Mobile browsers require a user gesture before entering fullscreen.
+ * The first tap enables fullscreen; later portrait/landscape rotations
+ * are handled by the browser automatically.
+ */
+function initMobileFullscreen() {
+  const isTouchPhone = window.matchMedia('(pointer: coarse)').matches;
+  const fullscreenRoot = document.documentElement;
+  const canRequestFullscreen = typeof fullscreenRoot.requestFullscreen === 'function';
+
+  if (!isTouchPhone || !canRequestFullscreen) return;
+
+  let requested = false;
+
+  async function enterFullscreen() {
+    if (requested || document.fullscreenElement) return;
+    requested = true;
+
+    try {
+      await fullscreenRoot.requestFullscreen({ navigationUI: 'hide' });
+
+      if (screen.orientation?.lock && screen.orientation.type.startsWith('landscape')) {
+        try {
+          await screen.orientation.lock('landscape');
+        } catch (err) {
+          console.warn('Landscape lock unavailable:', err);
+        }
+      }
+    } catch (err) {
+      console.warn('Fullscreen unavailable:', err);
+    }
+  }
+
+  document.addEventListener('pointerdown', enterFullscreen, { once: true });
+
+  window.addEventListener('orientationchange', async () => {
+    if (!document.fullscreenElement || !screen.orientation?.lock) return;
+
+    if (window.matchMedia('(orientation: landscape)').matches) {
+      try {
+        await screen.orientation.lock('landscape');
+      } catch (err) {
+        console.warn('Landscape lock unavailable:', err);
+      }
     }
   });
 }
