@@ -354,6 +354,11 @@ html, body {
 /* Talk to Us Button (consistent squared style with radio and github) */
 .talk-btn {
   gap: 0.5rem;
+  /* Avoid WebKit's clipped-text/backdrop-filter compositing bug. */
+  background-color: rgba(8, 8, 8, 0.82);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  isolation: isolate;
 }
 
 .talk-icon {
@@ -439,12 +444,53 @@ html, body {
     height: 28px;
     -webkit-tap-highlight-color: transparent;
   }
+  .talk-btn {
+    /* Avoid WebKit's clipped-text/backdrop-filter compositing bug. */
+    background-color: rgba(8, 8, 8, 0.82);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
   .talk-label {
-    /* Mobile WebKit can composite animated background-clipped text as a box. */
-    animation: none;
+    position: relative;
     background-image: none;
-    -webkit-text-fill-color: var(--color-ink);
-    color: var(--color-ink);
+    -webkit-text-fill-color: rgba(240, 238, 230, 0.65);
+    color: rgba(240, 238, 230, 0.65);
+    animation: none;
+  }
+  .talk-label::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 50%, transparent 60%);
+    mask-image: linear-gradient(90deg, transparent 40%, #000 50%, transparent 60%);
+    -webkit-mask-size: 250% 100%;
+    mask-size: 250% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    animation: mobile-text-shimmer 4.5s linear infinite;
   }
 }
+
+@keyframes mobile-text-shimmer {
+  0% {
+    -webkit-mask-position: 105% center;
+    mask-position: 105% center;
+  }
+  45%, 100% {
+    -webkit-mask-position: -5% center;
+    mask-position: -5% center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 480px) {
+  .talk-label::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Original desktop shimmer remains shared with mobile. */
 
