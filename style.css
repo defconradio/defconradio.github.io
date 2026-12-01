@@ -198,75 +198,35 @@ html, body {
    Temporary Work in Progress Banner
    ========================================================================== */
 .wip-banner {
-  position: fixed;
-  top: 30%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 28px;
-  max-width: 90vw;
-  background-color: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  text-align: center;
-  user-select: none;
-  pointer-events: none;
-}
-
-.wip-tag {
-  font-size: clamp(0.85rem, 0.5vw + 0.8rem, 1.05rem);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-cream);
-}
-
-.wip-sub {
-  font-size: clamp(0.72rem, 0.3vw + 0.68rem, 0.82rem);
-  color: #a7a297;
-  letter-spacing: 0.05em;
-}
-
-/* Sky parallax animation fixed to the bottom */
-#sky {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 287px;
-  background: url('assets/cielo.png') repeat-x;
-  animation: movebg 9s linear infinite;
+  display: none;
 }
 
 /* Sea parallax animation */
 #sea {
+  width: 100%;
+  height: 142px;
+  overflow: hidden;
   background: url('assets/mar.png') repeat-x;
+  background-size: 550px 142px;
+  background-position: 0 0;
   animation: movebg 6s linear infinite;
   position: relative;
   top: 145px;
   box-shadow: 10px 10px 45px rgba(0, 0, 0, 0.85) inset;
+  z-index: 1;
 }
 
 /* Bernard Bernoulli animation */
 #bern {
   width: 112px;
   height: 156px;
-  margin: auto;
+  margin: 0;
   background: url('assets/bern.png') repeat-x;
   animation: walk 0.8s steps(6) infinite;
-  position: relative;
+  position: absolute;
   bottom: 34px;
-  left: 0px;
-
-
+  left: calc(50% - 56px + 20px);
+  z-index: 3;
 }
 
 /* Walk animation */
@@ -286,7 +246,7 @@ html, body {
    ========================================================================== */
 .site-footer {
   position: fixed;
-  bottom: 16px;
+  bottom: 32px;
   left: 0;
   width: 100%;
   z-index: 100;
@@ -299,9 +259,10 @@ html, body {
 .footer-container {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -369,8 +330,13 @@ html, body {
   object-fit: contain;
   flex-shrink: 0;
   pointer-events: none;
-  opacity: 0.85;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  opacity: 1;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  filter: none;
+  -webkit-filter: none;
+  transition: transform var(--transition-fast);
 }
 
 .talk-btn:hover .talk-icon {
@@ -434,11 +400,14 @@ html, body {
 
 @media (max-width: 480px) {
   .site-footer {
-    bottom: 12px;
+    bottom: 32px;
     padding: 0 12px;
   }
   .footer-container {
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
   }
   .footer-btn {
     font-size: 0.72rem;
@@ -453,6 +422,7 @@ html, body {
   }
   .talk-label {
     position: relative;
+    z-index: 1;
     background-image: none;
     -webkit-text-fill-color: rgba(240, 238, 230, 0.65);
     color: rgba(240, 238, 230, 0.65);
@@ -494,4 +464,48 @@ html, body {
 }
 
 /* Original desktop shimmer remains shared with mobile. */
+
+/* Test video for the free area above the unchanged sky scene */
+.free-area-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.free-area-video video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Transparent lower scene container; no sky image */
+#sky {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 287px;
+  z-index: 2;
+  background: transparent;
+  animation: none;
+}
+
+@media (orientation: landscape), (prefers-color-scheme: dark) {
+  .talk-label {
+    background-image: none;
+    -webkit-text-fill-color: #f0eee6;
+    color: #f0eee6;
+  }
+
+  .talk-label::after {
+    display: none;
+  }
+}
 
