@@ -78,17 +78,27 @@ html, body {
   pointer-events: auto;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
   .nav-radio-item {
+    left: 16px;
     right: 16px;
-  }
-
-  .radio-track-info.visible {
-    max-width: min(408px, calc(100vw - 128px));
+    justify-content: flex-end;
+    pointer-events: none;
   }
 
   .radio-track-info {
+    min-width: 0;
     font-size: var(--ticker-font-size-mobile);
+  }
+
+  .radio-track-info.visible {
+    flex: 0 1 auto;
+    max-width: min(408px, 100%);
+  }
+
+  .radio-player-widget {
+    flex-shrink: 0;
+    pointer-events: auto;
   }
 }
 
@@ -591,10 +601,12 @@ html, body {
   right: auto;
   bottom: auto;
   width: min(680px, calc(100vw - 32px));
+  max-width: none;
   height: min(520px, calc(100dvh - 287px - 68px));
   max-height: calc(100dvh - 287px - 68px);
   min-height: 320px;
   margin: 0;
+  box-sizing: border-box;
   transform: none;
   display: flex;
   flex-direction: column;
@@ -731,10 +743,12 @@ dialog#nowDialog:not([open]) {
 
 @media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
   .now-dialog.ubuntu-terminal {
-    left: 50%;
-    transform: translateX(-50%);
+    left: 16px;
+    right: 16px;
+    transform: none;
     top: 56px;
-    width: calc(100vw - 20px);
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
     height: min(520px, calc(100dvh - 287px - 68px));
     min-height: 300px;
     max-height: calc(100dvh - 287px - 68px);
@@ -742,7 +756,7 @@ dialog#nowDialog:not([open]) {
 
   .terminal-body {
     min-height: 266px;
-    padding: 12px 14px;
+    padding: 14px 16px;
     font-size: var(--ui-font-size-mobile);
   }
 
