@@ -172,11 +172,12 @@ function initNowPanel() {
   const nowBtn = document.getElementById('nowBtn');
   const nowDialog = document.getElementById('nowDialog');
   const nowCloseBtn = document.getElementById('nowCloseBtn');
+  const nowMaxBtn = document.getElementById('nowMaxBtn');
   const typedCommand = document.getElementById('typedCommand');
   const terminalOutput = document.getElementById('terminalOutput');
   const terminalIdlePrompt = document.getElementById('terminalIdlePrompt');
 
-  if (!nowBtn || !nowDialog || !nowCloseBtn || !typedCommand || !terminalOutput) return;
+  if (!nowBtn || !nowDialog || !nowCloseBtn || !nowMaxBtn || !typedCommand || !terminalOutput) return;
 
   function escapeHtml(value) {
     return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -285,6 +286,7 @@ function initNowPanel() {
   }
 
   nowCloseBtn.addEventListener('click', closeNowDialog);
+  nowMaxBtn.addEventListener('click', closeNowDialog);
 
   nowDialog.addEventListener('click', (event) => {
     const rect = nowDialog.getBoundingClientRect();

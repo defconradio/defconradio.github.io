@@ -601,7 +601,7 @@ dialog#nowDialog:not([open]) {
 
 .terminal-close-btn { background: #e95420; cursor: pointer; }
 .terminal-min-btn { background: #772953; }
-.terminal-max-btn { background: #38b44a; }
+.terminal-max-btn { background: #38b44a; cursor: pointer; }
 
 .terminal-title {
   color: #dfdbd2;
@@ -691,5 +691,10 @@ dialog#nowDialog:not([open]) {
   }
 
   .terminal-header { padding: 8px 12px; }
+
+  .terminal-title,
+  .terminal-header-spacer {
+    display: none;
+  }
 }
 
