@@ -155,9 +155,9 @@ html, body {
   cursor: pointer;
   transition: all var(--transition-fast);
   user-select: none;
-  height: 29px;
-  min-height: 29px;
-  max-height: 29px;
+  height: 31px;
+  min-height: 31px;
+  max-height: 31px;
   box-sizing: border-box;
 }
 
@@ -497,11 +497,16 @@ html, body {
     mask-repeat: no-repeat;
     animation: mobile-text-shimmer 4.5s linear infinite;
   }
-  .radio-track-info,
-  .radio-btn {
+  .radio-track-info {
     height: 28px;
     min-height: 28px;
     max-height: 28px;
+    font-size: var(--ui-font-size-mobile);
+  }
+  .radio-btn {
+    height: 30px;
+    min-height: 30px;
+    max-height: 30px;
     font-size: var(--ui-font-size-mobile);
   }
   .radio-icon {
