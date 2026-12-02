@@ -3,9 +3,19 @@
   --color-ink: #f0eee6;
   --color-ink-hover: #151515;
   --color-cream: #f5f5f0;
-  --font-mono: 'JetBrains Mono', 'Ubuntu Sans Mono', monospace;
   --radius-sm: 4px;
   --transition-fast: 0.2s ease;
+  --ui-font-size: 1.1rem;
+  --ui-font-size-mobile: 0.72rem;
+  --radio-icon-size: 0.85rem;
+  --radio-icon-size-mobile: 0.72rem;
+  --radio-icon-top: -0.08em;
+  --radio-icon-top-mobile: -0.04em;
+  --ticker-font-size: 0.95rem;
+  --ticker-font-size-mobile: 0.72rem;
+  --ui-font-family: 'JetBrains Mono','Ubuntu Mono', 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace;
+  /* --ui-font-family: 'Ubuntu Mono', 'JetBrains Mono', 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace; */
+
 }
 
 html, body {
@@ -15,6 +25,7 @@ html, body {
   height: 100%;
   background: #000;
   overflow: hidden;
+  font-family: var(--ui-font-family);
 }
 
 /* ==========================================================================
@@ -41,8 +52,8 @@ html, body {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--ui-font-family);
+  font-size: var(--ticker-font-size);
   letter-spacing: 0.05em;
   transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.3s ease,
@@ -50,14 +61,16 @@ html, body {
               border-color 0.3s ease,
               margin-right 0.3s ease;
   pointer-events: none;
-  height: 28px;
+  height: 29px;
   display: flex;
   align-items: center;
   margin-right: 0;
+  box-sizing: border-box;
+  line-height: 1;
 }
 
 .radio-track-info.visible {
-  max-width: min(340px, calc(100vw - 160px));
+  max-width: min(408px, calc(100vw - 128px));
   opacity: 1;
   padding: 0 10px;
   border-color: var(--color-border);
@@ -65,17 +78,56 @@ html, body {
   pointer-events: auto;
 }
 
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+  .nav-radio-item {
+    left: 16px;
+    right: 16px;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .radio-track-info {
+    min-width: 0;
+    font-size: var(--ticker-font-size-mobile);
+  }
+
+  .radio-track-info.visible {
+    flex: 0 1 auto;
+    max-width: min(408px, 100%);
+  }
+
+  .radio-player-widget {
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+}
+
 .radio-track-scroll {
-  display: block;
+  display: flex;
+  align-items: center;
   overflow: hidden;
   white-space: nowrap;
   width: 100%;
+  height: 100%;
+  line-height: 1.25;
 }
 
 .radio-track-text {
   display: inline-block;
+  flex-shrink: 0;
   white-space: nowrap;
-  animation: track-marquee 30s linear infinite;
+  line-height: 1.25;
+  padding-left: 100%;
+}
+
+.radio-track-info.visible .radio-track-text {
+  animation: track-marquee 36s linear infinite;
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+  .radio-track-info.visible .radio-track-text {
+    animation-duration: 22s;
+  }
 }
 
 .radio-track-info:hover .radio-track-text {
@@ -84,7 +136,7 @@ html, body {
 
 @keyframes track-marquee {
   0% {
-    transform: translateX(100%);
+    transform: translateX(0);
   }
   100% {
     transform: translateX(-100%);
@@ -107,13 +159,17 @@ html, body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   transition: all var(--transition-fast);
   user-select: none;
+  height: 31px;
+  min-height: 31px;
+  max-height: 31px;
+  box-sizing: border-box;
 }
 
 .radio-btn:hover {
@@ -183,10 +239,17 @@ html, body {
 }
 
 .radio-icon {
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  font-size: var(--radio-icon-size);
   line-height: 1;
   opacity: 0.85;
   transition: transform var(--transition-fast), opacity var(--transition-fast);
+  position: relative;
+  top: var(--radio-icon-top);
 }
 
 .radio-btn:hover .radio-icon {
@@ -281,8 +344,8 @@ html, body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
   letter-spacing: 0.05em;
   text-decoration: none;
   transition: all var(--transition-fast);
@@ -409,10 +472,12 @@ html, body {
     justify-content: flex-end;
     gap: 6px;
   }
-  .footer-btn {
-    font-size: 0.72rem;
+  .footer-btn,
+  .now-btn,
+  .github-btn,
+  .talk-btn {
     height: 28px;
-    -webkit-tap-highlight-color: transparent;
+    font-size: var(--ui-font-size-mobile);
   }
   .talk-btn {
     /* Keep matching transparency while avoiding the mobile WebKit filter artifact. */
@@ -442,6 +507,22 @@ html, body {
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     animation: mobile-text-shimmer 4.5s linear infinite;
+  }
+  .radio-track-info {
+    height: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    font-size: var(--ui-font-size-mobile);
+  }
+  .radio-btn {
+    height: 30px;
+    min-height: 30px;
+    max-height: 30px;
+    font-size: var(--ui-font-size-mobile);
+  }
+  .radio-icon {
+    font-size: var(--radio-icon-size-mobile);
+    top: var(--radio-icon-top-mobile);
   }
 }
 
@@ -506,6 +587,206 @@ html, body {
 
   .talk-label::after {
     display: none;
+  }
+}
+
+/* Now button and terminal — isolated additions */
+.now-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  height: 29px;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  box-sizing: border-box;
+}
+
+.now-btn:hover {
+  background: rgba(22, 22, 22, 0.85);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+
+.now-dialog.ubuntu-terminal {
+  position: fixed;
+  top: 56px;
+  left: 32px;
+  right: auto;
+  bottom: auto;
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  height: min(520px, calc(100dvh - 287px - 68px));
+  max-height: calc(100dvh - 287px - 68px);
+  min-height: 320px;
+  margin: 0;
+  box-sizing: border-box;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #4a153b;
+  border-radius: 8px;
+  background: rgba(48, 10, 36, 0.70);
+  color: #ffffff;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
+  line-height: 1.5;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+dialog#nowDialog:not([open]) {
+  display: none;
+}
+
+.now-dialog::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.terminal-header {
+  flex: 0 0 34px;
+  height: 34px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid #222;
+  background: linear-gradient(to bottom, #55524d, #3a3935);
+  user-select: none;
+}
+
+.window-buttons,
+.terminal-header-spacer { width: 62px; }
+.window-buttons { display: flex; gap: 8px; }
+
+.terminal-window-button {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.terminal-close-btn { background: #ff5f56; cursor: pointer; }
+.terminal-min-btn { background: #772953; }
+.terminal-max-btn { background: #28c840; cursor: pointer; }
+
+.terminal-window-button:hover {
+  filter: brightness(1.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 0 4px rgba(255, 255, 255, 0.12);
+}
+
+.terminal-title {
+  color: #dfdbd2;
+  font-size: var(--ui-font-size);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.terminal-body {
+  flex: 1 1 auto;
+  min-height: 286px;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: var(--ui-font-size);
+}
+
+.terminal-nav {
+  margin-bottom: 16px;
+  font-size: var(--ui-font-size);
+  color: #babdb6;
+}
+
+.terminal-nav a,
+.terminal-link {
+  color: #729fcf;
+  text-decoration: underline;
+}
+
+.prompt-user { color: #8ae234; font-weight: 700; }
+.prompt-colon { color: #ffffff; }
+.prompt-path { color: #729fcf; font-weight: 700; }
+.prompt-dollar { color: #ffffff; margin-right: 8px; }
+
+.now-heading {
+  color: #e95420;
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+
+.now-list {
+  list-style: none;
+  margin: 12px 0;
+  padding-left: 0;
+}
+
+.now-list li {
+  position: relative;
+  margin-bottom: 12px;
+  padding-left: 18px;
+}
+
+.now-list li::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  color: #8ae234;
+  font-weight: 700;
+}
+
+.terminal-idle-prompt { margin-top: 16px; }
+
+.terminal-cursor {
+  display: inline-block;
+  color: #ffffff;
+  font-weight: 700;
+  animation: terminal-cursor-blink 1s step-end infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+  .now-dialog.ubuntu-terminal {
+    left: 16px;
+    right: 16px;
+    transform: none;
+    top: 56px;
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
+    height: min(520px, calc(100dvh - 287px - 68px));
+    min-height: 300px;
+    max-height: calc(100dvh - 287px - 68px);
+  }
+
+  .terminal-body {
+    min-height: 266px;
+    padding: 14px 16px;
+    font-size: var(--ui-font-size-mobile);
+  }
+
+  .terminal-header { padding: 8px 12px; }
+
+  .terminal-title,
+  .terminal-header-spacer {
+    display: none;
+  }
+
+  .terminal-nav,
+  .terminal-nav a,
+  .terminal-link {
+    font-size: var(--ui-font-size-mobile);
   }
 }
 

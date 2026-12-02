@@ -163,3 +163,135 @@ function initMobileFullscreen() {
     }
   });
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  initNowPanel();
+});
+
+function initNowPanel() {
+  const nowBtn = document.getElementById('nowBtn');
+  const nowDialog = document.getElementById('nowDialog');
+  const nowCloseBtn = document.getElementById('nowCloseBtn');
+  const nowMaxBtn = document.getElementById('nowMaxBtn');
+  const typedCommand = document.getElementById('typedCommand');
+  const terminalOutput = document.getElementById('terminalOutput');
+  const terminalIdlePrompt = document.getElementById('terminalIdlePrompt');
+
+  if (!nowBtn || !nowDialog || !nowCloseBtn || !nowMaxBtn || !typedCommand || !terminalOutput) return;
+
+  function escapeHtml(value) {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  function inlineMarkdown(value) {
+    let output = escapeHtml(value);
+    output = output.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" class="terminal-link" target="_blank" rel="noopener noreferrer">$1</a>');
+    output = output.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return output;
+  }
+
+  function renderMarkdown(markdown) {
+    const lines = markdown.replace(/\r/g, '').split('\n');
+    let html = '';
+    let listOpen = false;
+
+    const closeList = () => {
+      if (listOpen) {
+        html += '</ul>';
+        listOpen = false;
+      }
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        closeList();
+        continue;
+      }
+
+      const heading = trimmed.match(/^(#{1,3})\s+(.*)$/);
+      if (heading) {
+        closeList();
+        const level = heading[1].length;
+        html += level === 1
+          ? `<div class="now-heading"># ${inlineMarkdown(heading[2])}</div>`
+          : `<div class="now-heading">${'#'.repeat(level)} ${inlineMarkdown(heading[2])}</div>`;
+        continue;
+      }
+
+      if (/^[-*]\s+/.test(trimmed)) {
+        if (!listOpen) {
+          html += '<ul class="now-list">';
+          listOpen = true;
+        }
+        html += `<li>${inlineMarkdown(trimmed.replace(/^[-*]\s+/, ''))}</li>`;
+        continue;
+      }
+
+      closeList();
+      html += `<p>${inlineMarkdown(trimmed)}</p>`;
+    }
+
+    closeList();
+    return html;
+  }
+
+  async function loadNowMarkdown() {
+    try {
+      const response = await fetch('now.md', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Could not load now.md (${response.status})`);
+      terminalOutput.innerHTML = renderMarkdown(await response.text());
+    } catch (err) {
+      console.warn(err);
+      terminalOutput.textContent = 'Could not load now.md.';
+    }
+  }
+
+  let bootTimer = null;
+
+  function runBootSequence() {
+    const command = 'cat now.md';
+    let index = 0;
+    typedCommand.textContent = '';
+    terminalOutput.hidden = true;
+    terminalIdlePrompt.hidden = true;
+    if (bootTimer) clearTimeout(bootTimer);
+
+    function typeNext() {
+      if (index < command.length) {
+        typedCommand.textContent += command.charAt(index);
+        index += 1;
+        bootTimer = setTimeout(typeNext, 65);
+      } else {
+        bootTimer = setTimeout(() => {
+          terminalOutput.hidden = false;
+          terminalIdlePrompt.hidden = false;
+        }, 250);
+      }
+    }
+
+    typeNext();
+  }
+
+  nowBtn.addEventListener('click', async () => {
+    await loadNowMarkdown();
+    if (typeof nowDialog.showModal === 'function') nowDialog.showModal();
+    else nowDialog.setAttribute('open', '');
+    runBootSequence();
+  });
+
+  function closeNowDialog() {
+    if (typeof nowDialog.close === 'function') nowDialog.close();
+    else nowDialog.removeAttribute('open');
+  }
+
+  nowCloseBtn.addEventListener('click', closeNowDialog);
+  nowMaxBtn.addEventListener('click', closeNowDialog);
+
+  nowDialog.addEventListener('click', (event) => {
+    const rect = nowDialog.getBoundingClientRect();
+    if (event.target === nowDialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) {
+      closeNowDialog();
+    }
+  });
+}
