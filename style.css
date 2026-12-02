@@ -3,9 +3,13 @@
   --color-ink: #f0eee6;
   --color-ink-hover: #151515;
   --color-cream: #f5f5f0;
-  --font-mono: 'JetBrains Mono', 'Ubuntu Sans Mono', monospace;
   --radius-sm: 4px;
   --transition-fast: 0.2s ease;
+  --ui-font-size: 1.1rem;
+  --ui-font-size-mobile: 0.72rem;
+  --ui-font-family: 'JetBrains Mono','Ubuntu Mono', 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace;
+  /* --ui-font-family: 'Ubuntu Mono', 'JetBrains Mono', 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace; */
+
 }
 
 html, body {
@@ -15,6 +19,7 @@ html, body {
   height: 100%;
   background: #000;
   overflow: hidden;
+  font-family: var(--ui-font-family);
 }
 
 /* ==========================================================================
@@ -41,8 +46,8 @@ html, body {
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
   letter-spacing: 0.05em;
   transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.3s ease,
@@ -108,8 +113,8 @@ html, body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -186,7 +191,12 @@ html, body {
 }
 
 .radio-icon {
-  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  font-size: var(--ui-font-size);
   line-height: 1;
   opacity: 0.85;
   transition: transform var(--transition-fast), opacity var(--transition-fast);
@@ -284,8 +294,8 @@ html, body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
   letter-spacing: 0.05em;
   text-decoration: none;
   transition: all var(--transition-fast);
@@ -412,10 +422,12 @@ html, body {
     justify-content: flex-end;
     gap: 6px;
   }
-  .footer-btn {
-    font-size: 0.72rem;
+  .footer-btn,
+  .now-btn,
+  .github-btn,
+  .talk-btn {
     height: 28px;
-    -webkit-tap-highlight-color: transparent;
+    font-size: var(--ui-font-size-mobile);
   }
   .talk-btn {
     /* Keep matching transparency while avoiding the mobile WebKit filter artifact. */
@@ -447,9 +459,12 @@ html, body {
     animation: mobile-text-shimmer 4.5s linear infinite;
   }
   .radio-track-info,
-  .radio-btn,
-  .now-btn {
+  .radio-btn {
     height: 28px;
+    font-size: var(--ui-font-size-mobile);
+  }
+  .radio-icon {
+    font-size: var(--ui-font-size-mobile);
   }
 }
 
@@ -540,7 +555,7 @@ html, body {
 .now-dialog.ubuntu-terminal {
   position: fixed;
   top: 56px;
-  left: 50%;
+  left: 32px;
   right: auto;
   bottom: auto;
   width: min(680px, calc(100vw - 32px));
@@ -548,17 +563,17 @@ html, body {
   max-height: calc(100dvh - 287px - 68px);
   min-height: 320px;
   margin: 0;
-  transform: translateX(-50%);
+  transform: none;
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
   border: 1px solid #4a153b;
   border-radius: 8px;
-  background: rgba(48, 10, 36, 0.60);
+  background: rgba(48, 10, 36, 0.70);
   color: #ffffff;
-  font-family: 'Ubuntu Mono', 'Fira Code', 'DejaVu Sans Mono', monospace;
-  font-size: 16px;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
   line-height: 1.5;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
@@ -582,7 +597,7 @@ dialog#nowDialog:not([open]) {
   justify-content: space-between;
   padding: 0 14px;
   border-bottom: 1px solid #222;
-  background: linear-gradient(to bottom, #4c4a46, #3c3b37);
+  background: linear-gradient(to bottom, #55524d, #3a3935);
   user-select: none;
 }
 
@@ -599,13 +614,18 @@ dialog#nowDialog:not([open]) {
   padding: 0;
 }
 
-.terminal-close-btn { background: #e95420; cursor: pointer; }
+.terminal-close-btn { background: #ff5f56; cursor: pointer; }
 .terminal-min-btn { background: #772953; }
-.terminal-max-btn { background: #38b44a; cursor: pointer; }
+.terminal-max-btn { background: #28c840; cursor: pointer; }
+
+.terminal-window-button:hover {
+  filter: brightness(1.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 0 4px rgba(255, 255, 255, 0.12);
+}
 
 .terminal-title {
   color: #dfdbd2;
-  font-size: 13px;
+  font-size: var(--ui-font-size);
   font-weight: 700;
   letter-spacing: 0.3px;
 }
@@ -621,7 +641,7 @@ dialog#nowDialog:not([open]) {
 
 .terminal-nav {
   margin-bottom: 16px;
-  font-size: 14px;
+  font-size: var(--ui-font-size);
   color: #babdb6;
 }
 
@@ -629,6 +649,7 @@ dialog#nowDialog:not([open]) {
 .terminal-link {
   color: #729fcf;
   text-decoration: underline;
+  font-size: var(--ui-font-size-mobile);
 }
 
 .prompt-user { color: #8ae234; font-weight: 700; }
@@ -678,6 +699,9 @@ dialog#nowDialog:not([open]) {
 
 @media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
   .now-dialog.ubuntu-terminal {
+    left: 50%;
+    transform: translateX(-50%);
+    top: 56px;
     width: calc(100vw - 20px);
     height: min(520px, calc(100dvh - 287px - 68px));
     min-height: 300px;
@@ -687,7 +711,7 @@ dialog#nowDialog:not([open]) {
   .terminal-body {
     min-height: 266px;
     padding: 12px 14px;
-    font-size: 14px;
+    font-size: var(--ui-font-size-mobile);
   }
 
   .terminal-header { padding: 8px 12px; }
