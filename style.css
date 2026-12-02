@@ -669,6 +669,7 @@ dialog#nowDialog:not([open]) {
   padding: 20px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  font-size: var(--ui-font-size);
 }
 
 .terminal-nav {
@@ -681,7 +682,6 @@ dialog#nowDialog:not([open]) {
 .terminal-link {
   color: #729fcf;
   text-decoration: underline;
-  font-size: var(--ui-font-size-mobile);
 }
 
 .prompt-user { color: #8ae234; font-weight: 700; }
@@ -751,6 +751,12 @@ dialog#nowDialog:not([open]) {
   .terminal-title,
   .terminal-header-spacer {
     display: none;
+  }
+
+  .terminal-nav,
+  .terminal-nav a,
+  .terminal-link {
+    font-size: var(--ui-font-size-mobile);
   }
 }
 
