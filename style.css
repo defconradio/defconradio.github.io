@@ -50,10 +50,11 @@ html, body {
               border-color 0.3s ease,
               margin-right 0.3s ease;
   pointer-events: none;
-  height: 28px;
+  height: 29px;
   display: flex;
   align-items: center;
   margin-right: 0;
+  box-sizing: border-box;
 }
 
 .radio-track-info.visible {
@@ -114,6 +115,8 @@ html, body {
   cursor: pointer;
   transition: all var(--transition-fast);
   user-select: none;
+  height: 29px;
+  box-sizing: border-box;
 }
 
 .radio-btn:hover {
@@ -442,6 +445,10 @@ html, body {
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     animation: mobile-text-shimmer 4.5s linear infinite;
+  }
+  .radio-track-info,
+  .radio-btn {
+    height: 28px;
   }
 }
 
