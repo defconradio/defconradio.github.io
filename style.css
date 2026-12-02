@@ -555,7 +555,7 @@ html, body {
   overflow: hidden;
   border: 1px solid #4a153b;
   border-radius: 8px;
-  background: #300a24;
+  background: rgba(48, 10, 36, 0.60);
   color: #ffffff;
   font-family: 'Ubuntu Mono', 'Fira Code', 'DejaVu Sans Mono', monospace;
   font-size: 16px;
