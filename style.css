@@ -516,3 +516,164 @@ html, body {
   }
 }
 
+/* Now button and terminal — isolated additions */
+.now-btn {
+  cursor: pointer;
+}
+
+.now-dialog.ubuntu-terminal {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(680px, calc(100vw - 32px));
+  height: min(520px, calc(100dvh - 287px - 68px));
+  max-height: calc(100dvh - 287px - 68px);
+  min-height: 320px;
+  margin: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #4a153b;
+  border-radius: 8px;
+  background: #300a24;
+  color: #ffffff;
+  font-family: 'Ubuntu Mono', 'Fira Code', 'DejaVu Sans Mono', monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+dialog#nowDialog:not([open]) {
+  display: none;
+}
+
+.now-dialog::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.terminal-header {
+  flex: 0 0 34px;
+  height: 34px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid #222;
+  background: linear-gradient(to bottom, #4c4a46, #3c3b37);
+  user-select: none;
+}
+
+.window-buttons,
+.terminal-header-spacer { width: 62px; }
+.window-buttons { display: flex; gap: 8px; }
+
+.terminal-window-button {
+  width: 13px;
+  height: 13px;
+  display: inline-block;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.terminal-close-btn { background: #e95420; cursor: pointer; }
+.terminal-min-btn { background: #772953; }
+.terminal-max-btn { background: #38b44a; }
+
+.terminal-title {
+  color: #dfdbd2;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.terminal-body {
+  flex: 1 1 auto;
+  min-height: 286px;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.terminal-nav {
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #babdb6;
+}
+
+.terminal-nav a,
+.terminal-link {
+  color: #729fcf;
+  text-decoration: underline;
+}
+
+.prompt-user { color: #8ae234; font-weight: 700; }
+.prompt-colon { color: #ffffff; }
+.prompt-path { color: #729fcf; font-weight: 700; }
+.prompt-dollar { color: #ffffff; margin-right: 8px; }
+
+.now-heading {
+  color: #e95420;
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+
+.now-list {
+  list-style: none;
+  margin: 12px 0;
+  padding-left: 0;
+}
+
+.now-list li {
+  position: relative;
+  margin-bottom: 12px;
+  padding-left: 18px;
+}
+
+.now-list li::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  color: #8ae234;
+  font-weight: 700;
+}
+
+.terminal-idle-prompt { margin-top: 16px; }
+
+.terminal-cursor {
+  display: inline-block;
+  color: #ffffff;
+  font-weight: 700;
+  animation: terminal-cursor-blink 1s step-end infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+  .now-dialog.ubuntu-terminal {
+    width: calc(100vw - 20px);
+    height: min(520px, calc(100dvh - 287px - 68px));
+    min-height: 300px;
+    max-height: calc(100dvh - 287px - 68px);
+  }
+
+  .terminal-body {
+    min-height: 266px;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  .terminal-header { padding: 8px 12px; }
+}
+
