@@ -29,6 +29,6 @@ Trying to stay up to date with Blockstream Research's FROST DKG work and followi
 - [bip-frost-dkg](https://github.com/defconradio/bip-frost-dkg)
 
 ## Community & Collaboration
-Collaborating with some amazing people to adapt to this fast-evolving world, where digital presence is key and probably needed so you don't get lost into the oblivion.
+Collaborating with some amazing people to adapt to this fast-evolving world, don't get lost into the oblivion!
 
 last updated: 2026-12-02
