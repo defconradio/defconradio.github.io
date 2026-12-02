@@ -114,9 +114,20 @@ html, body {
 
 .radio-track-text {
   display: inline-block;
+  flex-shrink: 0;
   white-space: nowrap;
   line-height: 1.25;
+  padding-left: 100%;
+}
+
+.radio-track-info.visible .radio-track-text {
   animation: track-marquee 36s linear infinite;
+}
+
+@media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+  .radio-track-info.visible .radio-track-text {
+    animation-duration: 22s;
+  }
 }
 
 .radio-track-info:hover .radio-track-text {
@@ -125,7 +136,7 @@ html, body {
 
 @keyframes track-marquee {
   0% {
-    transform: translateX(100%);
+    transform: translateX(0);
   }
   100% {
     transform: translateX(-100%);
