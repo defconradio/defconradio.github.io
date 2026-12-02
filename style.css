@@ -7,6 +7,8 @@
   --transition-fast: 0.2s ease;
   --ui-font-size: 1.1rem;
   --ui-font-size-mobile: 0.72rem;
+  --radio-icon-size: 0.85rem;
+  --radio-icon-size-mobile: 0.72rem;
   --ui-font-family: 'JetBrains Mono','Ubuntu Mono', 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace;
   /* --ui-font-family: 'Ubuntu Mono', 'JetBrains Mono', 'Ubuntu Sans Mono', 'DejaVu Sans Mono', monospace; */
 
@@ -196,10 +198,12 @@ html, body {
   justify-content: center;
   width: 1em;
   height: 1em;
-  font-size: var(--ui-font-size);
+  font-size: var(--radio-icon-size);
   line-height: 1;
   opacity: 0.85;
   transition: transform var(--transition-fast), opacity var(--transition-fast);
+  position: relative;
+  top: -0.02em;
 }
 
 .radio-btn:hover .radio-icon {
@@ -464,7 +468,7 @@ html, body {
     font-size: var(--ui-font-size-mobile);
   }
   .radio-icon {
-    font-size: var(--ui-font-size-mobile);
+    font-size: var(--radio-icon-size-mobile);
   }
 }
 
