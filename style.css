@@ -94,11 +94,11 @@ html, body {
   }
 
   .radio-track-info.visible {
-    /* Mobile: use all horizontal space left of the player button,
+    /* Mobile: use horizontal space left of the player button up to 408px,
        page padding is the nav-radio-item's 16px left/right */
     flex: 1 1 auto;
     width: auto;
-    max-width: none;
+    max-width: min(408px, 100%);
     min-width: 0;
   }
 
