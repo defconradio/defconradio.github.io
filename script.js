@@ -6,7 +6,32 @@
 document.addEventListener('DOMContentLoaded', () => {
   initRadioPlayer();
   initMobileFullscreen();
+  initReducedMotion();
 });
+
+/**
+ * Pause the decorative looping background video for visitors who ask their
+ * operating system to reduce motion.
+ */
+function initReducedMotion() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const video = document.querySelector('.free-area-video video');
+  if (!video) return;
+
+  function apply() {
+    if (reduceMotion.matches) {
+      video.pause();
+      video.removeAttribute('autoplay');
+    } else if (video.paused) {
+      video.play().catch(() => {});
+    }
+  }
+
+  apply();
+  if (typeof reduceMotion.addEventListener === 'function') {
+    reduceMotion.addEventListener('change', apply);
+  }
+}
 
 /**
  * Real-time Live Radio Player with Track Metadata Ticker
@@ -46,6 +71,11 @@ function initRadioPlayer() {
         if (fullTrack && trackText) {
           if (trackText.textContent !== fullTrack) {
             trackText.textContent = fullTrack;
+            // Re-announce the same track on later changes (music tracks repeat)
+            if (trackInfo) {
+              trackInfo.setAttribute('aria-live', 'off');
+              requestAnimationFrame(() => trackInfo.setAttribute('aria-live', 'polite'));
+            }
           }
           if (trackInfo) {
             trackInfo.classList.add('visible');
@@ -84,6 +114,7 @@ function initRadioPlayer() {
         .then(() => {
           playBtn.classList.add('playing');
           playIcon.textContent = '❚❚';
+          setPlayButtonState(true);
           startTrackPolling();
         })
         .catch((err) => {
@@ -91,6 +122,7 @@ function initRadioPlayer() {
           console.warn('Autoplay blocked, awaiting user click:', err);
           playBtn.classList.remove('playing');
           playIcon.textContent = '▶';
+          setPlayButtonState(false);
           stopTrackPolling();
         });
     }
@@ -102,7 +134,17 @@ function initRadioPlayer() {
     audio.load();
     playBtn.classList.remove('playing');
     playIcon.textContent = '▶';
+    setPlayButtonState(false);
     stopTrackPolling();
+  }
+
+  // Keep the button's accessible name and pressed state in sync with playback
+  function setPlayButtonState(isPlaying) {
+    playBtn.setAttribute('aria-pressed', String(isPlaying));
+    playBtn.setAttribute(
+      'aria-label',
+      isPlaying ? 'Pause DEF CON Radio live stream' : 'Play DEF CON Radio live stream'
+    );
   }
 
   // Toggle button click
@@ -237,13 +279,29 @@ function initNowPanel() {
   }
 
   async function loadNowMarkdown() {
+    // The user's network, a proxy or a temporary outage can block the fetch.
+    // Show an actionable message instead of a bare failure string.
+    const attemptedAt = new Date().toLocaleTimeString();
+    terminalOutput.setAttribute('aria-live', 'polite'); // announce whatever we render
     try {
       const response = await fetch('now.md', { cache: 'no-store' });
-      if (!response.ok) throw new Error(`Could not load now.md (${response.status})`);
+      if (!response.ok) throw new Error(`HTTP ${response.status} (${response.statusText})`);
       terminalOutput.innerHTML = renderMarkdown(await response.text());
+      return;
     } catch (err) {
       console.warn(err);
-      terminalOutput.textContent = 'Could not load now.md.';
+      const msg = err && err.message ? err.message : 'unknown error';
+      // Distinguish connection failures (host offline/DNS/proxy) from real 404s.
+      const isOffline = /net::(ERR_|ENOT|ECONN)|Failed to fetch|HTTP 0|TypeError|NetworkError/i.test(msg);
+      const suggestion = isOffline
+        ? 'The site is unreachable right now — check your connection or reload.'
+        : '';
+      terminalOutput.innerHTML =
+        `<p><strong>Could not load now.md.</strong> Reason: <code>${escapeHtml(msg)}</code>. ${suggestion}` +
+        `<br>Last attempt: ${escapeHtml(attemptedAt)}.</p>` +
+        `<p>Retry: <button type="button" class="terminal-link" id="retryNowBtn">try again</button></p>`;
+      const retry = document.getElementById('retryNowBtn');
+      if (retry) retry.addEventListener('click', loadNowMarkdown, { once: true });
     }
   }
 
@@ -274,6 +332,7 @@ function initNowPanel() {
   }
 
   nowBtn.addEventListener('click', async () => {
+    nowBtn.setAttribute('aria-expanded', 'true');
     await loadNowMarkdown();
     if (typeof nowDialog.showModal === 'function') nowDialog.showModal();
     else nowDialog.setAttribute('open', '');
@@ -283,7 +342,14 @@ function initNowPanel() {
   function closeNowDialog() {
     if (typeof nowDialog.close === 'function') nowDialog.close();
     else nowDialog.removeAttribute('open');
+    nowBtn.setAttribute('aria-expanded', 'false');
+    nowBtn.focus();
   }
+
+  // Keep aria-expanded accurate when the dialog is dismissed via the Esc key
+  nowDialog.addEventListener('close', () => {
+    nowBtn.setAttribute('aria-expanded', 'false');
+  });
 
   nowCloseBtn.addEventListener('click', closeNowDialog);
   nowMaxBtn.addEventListener('click', closeNowDialog);

@@ -1,14 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walk scene — DEFCON latam</title>
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <link rel="stylesheet" href="walk.css">
 </head>
 <body>
-<div id="sky">
-  <div id="sea">
-    <div id="bern"></div>
+<main>
+<h1 class="visually-hidden">Walk scene — DEFCON latam</h1>
+<!-- Decorative pixel-art animation: Bernard Bernoulli walking along a wooden pier
+     with a parallax sky and sea. Screen readers get the description via aria-label. -->
+<div id="sky" role="img" aria-label="Animated pixel-art scene: a small character in a red jacket walks in place on a wooden pier, with a scrolling sky behind and a scrolling sea below.">
+  <div id="sea" aria-hidden="true">
+    <div id="bern" aria-hidden="true"></div>
   </div>
 </div>
+</main>
 </body>
 </html>

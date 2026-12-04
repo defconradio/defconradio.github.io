@@ -69,3 +69,26 @@ html,body {
   0% { background-position:0 }
   100% { background-position:-624px }
 }
+
+/* Available to screen readers, removed from the visual layout */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respect the operating system "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+  #sky,
+  #sea,
+  #bern {
+    animation: none;
+  }
+}
