@@ -70,6 +70,8 @@ html, body {
 }
 
 .radio-track-info.visible {
+  /* Fixed width: the box never resizes with the track title's length */
+  width: min(408px, calc(100vw - 128px));
   max-width: min(408px, calc(100vw - 128px));
   opacity: 1;
   padding: 0 10px;
@@ -92,8 +94,12 @@ html, body {
   }
 
   .radio-track-info.visible {
-    flex: 0 1 auto;
-    max-width: min(408px, 100%);
+    /* Mobile: use all horizontal space left of the player button,
+       page padding is the nav-radio-item's 16px left/right */
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    min-width: 0;
   }
 
   .radio-player-widget {
