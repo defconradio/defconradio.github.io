@@ -1,0 +1,52 @@
+# Mandatory accessibility gate.
+#
+# On every pull request that targets the default branch, this job scans every
+# user-facing page with axe-core in a real Chromium and fails on any WCAG
+# violation. The status check name is "axe-core" (the job's `name:`) — that exact
+# string is what docs/ruleset.json requires, so the merge stays blocked until the
+# scan is green.
+#
+# Local run:  python3 serve.py &   then   node scripts/a11y-check.mjs
+name: accessibility
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  axe:
+    name: axe-core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Static site: no package.json, so install the audit tooling directly.
+      - name: Install axe-core + puppeteer-core
+        run: npm install --no-save puppeteer-core axe-core
+
+      # Serve the static site (no build step — the files are already final).
+      # stdout/stderr must be detached or the runner waits on the pipe forever.
+      - name: Serve site
+        run: python3 serve.py >/dev/null 2>&1 &
+
+      - name: Wait for server
+        run: |
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8888/ >/dev/null && exit 0
+            sleep 1
+          done
+          echo "server did not come up" >&2
+          exit 1
+
+      # Scan every HTML page. Non-zero exit on any violation → PR blocked.
+      - name: Run axe-core
+        run: node scripts/a11y-check.mjs
+        env:
+          A11Y_PORT: 8888
