@@ -12,6 +12,12 @@ name: accessibility
 on:
   pull_request:
     branches: [master]
+  # Run on master too so the README badge (which reads the default branch's
+  # latest run) shows a real status instead of "no status" after every merge.
+  push:
+    branches: [master]
+  # Manual re-scan from the Actions tab.
+  workflow_dispatch:
 
 permissions:
   contents: read
