@@ -85,10 +85,10 @@ curl -sS -X DELETE \
 |---|---|---|
 | `target` | `branch` | Branch rulesets, not tag/push. |
 | `enforcement` | `active` | `evaluate` only records violations (Enterprise-only insight), `disabled` is off. |
-| `conditions.ref_name.include` | `["~DEFAULT_BRANCH"]` | Resolves to `master` whatever it is renamed to. Replace with `["master"]` for a literal pin, or `["refs/heads/master"]` if your tooling expects full refs. |
-| `bypass_actors` | omitted | Empty = nobody bypasses. Adding your own role here is the usual reason a "required" check silently stops blocking. |
-| `strict_required_status_checks_policy` | `false` | `true` forces every PR to be rebased on latest `master` first. Not worth it for a single-author site. |
-| `required_approving_review_count` | `0` | You have no second reviewer; the axe job is the gate. Raise it if that changes. |
+| `conditions.ref_name.include` | `["refs/heads/master"]` | Literal pin to the deploy branch, same as the strict reference ruleset. `["~DEFAULT_BRANCH"]` also works and survives a rename, but the literal matches the reference pattern exactly. |
+| `bypass_actors` | `[]` | Empty array = nobody bypasses, same as the reference. Adding your own role here is the usual reason a "required" check silently stops blocking. |
+| `strict_required_status_checks_policy` | `true` | PR must be up to date with `master` before merge, so the axe scan runs on the exact deploy tree. Same as the strict reference ruleset. |
+| `required_approving_review_count` | `1` | Same as the strict reference ruleset: no push to `master` lands without review. Approve your own PR from a second account, or add a `bypass_actors` entry for yourself if that is too much for a personal site. |
 
 ## If the API rejects the body
 

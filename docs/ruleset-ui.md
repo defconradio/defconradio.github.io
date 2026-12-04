@@ -29,21 +29,22 @@ Do it in this order:
 3. **Enforcement status**: `Active`
 4. **Bypass list**: leave empty. (Adding yourself here silently disables the gate for
    your own pushes — that is the usual reason a "required" check never blocks anything.)
-5. **Target branches** → **Add target** → **Include default branch**.
-   Do **not** type `main`. Your default branch is **`master`**.
+5. **Target branches** → **Add target** → **Include** → `refs/heads/master`
+   (or "Include default branch"). Do **not** type `main` — your default branch is
+   **`master`**.
 6. Tick these rules:
 
    | UI checkbox | What to enter | Comes from `ruleset.json` |
    |---|---|---|
-   | ✅ **Require a pull request before merging** | Approvals: `0` | `rules: [pull_request]` |
-   | &nbsp;&nbsp;↳ Dismiss stale approvals on new commits | off | `dismiss_stale_reviews_on_push: false` |
-   | &nbsp;&nbsp;↳ Require approval of the most recent push | off | `require_last_push_approval: false` |
+   | ✅ **Require a pull request before merging** | Approvals: `1` | `rules: [pull_request]` |
+   | &nbsp;&nbsp;↳ Dismiss stale approvals on new commits | **on** | `dismiss_stale_reviews_on_push: true` |
+   | &nbsp;&nbsp;↳ Require approval of the most recent push | **on** | `require_last_push_approval: true` |
    | &nbsp;&nbsp;↳ Require conversation resolution before merging | **on** | `required_review_thread_resolution: true` |
    | ✅ **Require status checks to pass** | | `rules: [required_status_checks]` |
    | &nbsp;&nbsp;↳ **Add checks** → search | **`axe-core`** | `context: "axe-core"` |
-   | &nbsp;&nbsp;↳ Require branches to be up to date before merging | off | `strict_required_status_checks_policy: false` |
-   | ✅ Block force pushes *(recommended)* | — | not in `ruleset.json` — add if you want it |
-   | ✅ Restrict deletions *(recommended)* | — | not in `ruleset.json` — add if you want it |
+   | &nbsp;&nbsp;↳ Require branches to be up to date before merging | **on** | `strict_required_status_checks_policy: true` |
+   | ✅ Block force pushes | — | `rules: [non_fast_forward]` |
+   | ✅ Restrict deletions | — | `rules: [deletion]` |
 
 7. **Create**.
 
@@ -67,9 +68,14 @@ because GitHub evaluates the workflow from the base branch (or, for same-repo PR
 head). If the first PR shows no run at all, close and reopen it, or push another commit,
 and it will pick the workflow up.
 
-## Why `strict_required_status_checks_policy` is off
+## Why `strict_required_status_checks_policy` is on
 
-Turning it on forces every PR to be rebased onto the latest `master` before merging.
-For a single-author static site that is friction with no benefit. Turn it on if you
-start taking outside contributions and want to guarantee the scan ran against the exact
-merge result.
+Strict mode forces every PR to be brought up to date with the latest `master` before
+merging, so `axe-core` always scans the exact tree that will be deployed — not a stale
+merge of your branch with an older `master`. This is the same policy as the strict
+master-protection reference ruleset this file follows, and it caught a real bug here
+once already (CI scans `pull/N/merge`, so base-branch lines your PR never touched come
+from `master`).
+
+The cost: after `master` moves, you must merge or rebase your branch once before the
+merge button turns green.
