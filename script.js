@@ -3,7 +3,70 @@
  * Minimal: Top-Right Radio Live Stream Controller with Live Track Ticker
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+/**
+ * Translation layer, imported as a module so index.html needs no extra
+ * <script> tag. Every DOMContentLoaded handler awaits it, so localized strings
+ * are available before anything is written to the page.
+ */
+let i18n = null;
+
+/**
+ * Dynamic import() needs CORS, which a file:// page cannot satisfy, so the same
+ * file is retried as a classic <script> (classic scripts are exempt from CORS).
+ */
+function loadI18nAsClassicScript() {
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'i18n.js';
+    script.onload = () => resolve(window.DEFCON_I18N || null);
+    script.onerror = () => resolve(null);
+    document.head.appendChild(script);
+  });
+}
+
+const i18nReady = import('./i18n.js')
+  .then((module) => {
+    i18n = module.default || window.DEFCON_I18N || null;
+    return i18n;
+  })
+  .catch(async (err) => {
+    console.warn('i18n.js import failed; retrying as a classic script:', err);
+    i18n = await loadI18nAsClassicScript();
+    return i18n;
+  });
+
+/**
+ * English copy for the keys this script uses itself. It is the safety net for
+ * the case i18n.js cannot cover, so a bare translation key never reaches the
+ * screen.
+ */
+const FALLBACK_MESSAGES = {
+  'radio.play': 'Play DEF CON Radio live stream',
+  'radio.pause': 'Pause DEF CON Radio live stream',
+  'now.desc': 'A simulated Linux terminal window that types the command "{command}" and prints the contents of the current focus page.',
+  'now.errorTitle': 'Could not load {file}.',
+  'now.errorReason': 'Reason:',
+  'now.offline': 'The site is unreachable right now \u2014 check your connection or reload.',
+  'now.attemptedAt': 'Last attempt: {time}.',
+  'now.retry': 'Retry:',
+  'now.retryAction': 'try again',
+  'now.unknownError': 'unknown error',
+};
+
+function t(key, vars) {
+  if (i18n) return i18n.t(key, vars);
+
+  let value = FALLBACK_MESSAGES[key] || key;
+  if (vars) {
+    value = value.replace(/\{(\w+)\}/g, (match, name) =>
+      Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : match
+    );
+  }
+  return value;
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await i18nReady;
   initRadioPlayer();
   initMobileFullscreen();
   initReducedMotion();
@@ -139,13 +202,18 @@ function initRadioPlayer() {
   }
 
   // Keep the button's accessible name and pressed state in sync with playback
+  let isPlayingState = false;
+
   function setPlayButtonState(isPlaying) {
+    isPlayingState = isPlaying;
     playBtn.setAttribute('aria-pressed', String(isPlaying));
-    playBtn.setAttribute(
-      'aria-label',
-      isPlaying ? 'Pause DEF CON Radio live stream' : 'Play DEF CON Radio live stream'
-    );
+    playBtn.setAttribute('aria-label', t(isPlaying ? 'radio.pause' : 'radio.play'));
   }
+
+  // Label the control on load, and relabel it on a language switch without ever
+  // interrupting playback.
+  setPlayButtonState(false);
+  if (i18n) i18n.onChange(() => setPlayButtonState(isPlayingState));
 
   // Toggle button click
   playBtn.addEventListener('click', (e) => {
@@ -206,7 +274,8 @@ function initMobileFullscreen() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await i18nReady;
   initNowPanel();
 });
 
@@ -278,37 +347,117 @@ function initNowPanel() {
     return html;
   }
 
+  // English is the source of truth; now.es.md is the hand-maintained counterpart.
+  const NOW_CONTENT = { en: 'now.md', es: 'now.es.md' };
+
+  function contentLocale() {
+    return i18n && i18n.getLocale() === 'es' ? 'es' : 'en';
+  }
+
+  // Each load gets a sequence number, so a slow response from an older request
+  // can never overwrite the newest locale's content.
+  let loadSequence = 0;
+
+  async function fetchMarkdown(file) {
+    const response = await fetch(file, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status} (${response.statusText})`);
+    return response.text();
+  }
+
+  function renderLoadFailure(message, file) {
+    const attemptedAt = new Date().toLocaleTimeString(i18n ? i18n.formatTag() : undefined);
+    // Distinguish connection failures (host offline/DNS/proxy) from real 404s.
+    const isOffline = /net::(ERR_|ENOT|ECONN)|Failed to fetch|HTTP 0|TypeError|NetworkError/i.test(message);
+    const suggestion = isOffline ? ` ${t('now.offline')}` : '';
+    terminalOutput.innerHTML =
+      `<p><strong>${escapeHtml(t('now.errorTitle', { file }))}</strong> ` +
+      `${escapeHtml(t('now.errorReason'))} <code>${escapeHtml(message)}</code>.${suggestion}` +
+      `<br>${escapeHtml(t('now.attemptedAt', { time: attemptedAt }))}</p>` +
+      `<p>${escapeHtml(t('now.retry'))} <button type="button" class="terminal-link" id="retryNowBtn">${escapeHtml(t('now.retryAction'))}</button></p>`;
+    const retry = document.getElementById('retryNowBtn');
+    if (retry) retry.addEventListener('click', loadNowMarkdown, { once: true });
+  }
+
+  // A file can be missing (never translated yet) or unreachable; either way the
+  // English page is the usable fallback, so only "everything is down" errors.
+  function isMissingFile(message) {
+    return /HTTP (404|410|500|50[123])/i.test(message);
+  }
+
+  function renderEnglishFallback() {
+    terminalOutput.innerHTML =
+      `<p class="terminal-notice" role="note">${escapeHtml(t('now.fallbackNotice'))}</p>` +
+      `<div class="now-content-en" lang="en"></div>`;
+    return terminalOutput.querySelector('.now-content-en');
+  }
+
+  // Load the chosen locale's Markdown. Content that is not in the active locale
+  // is wrapped and marked lang="en" and a one-line notice announces the fallback.
   async function loadNowMarkdown() {
-    // The user's network, a proxy or a temporary outage can block the fetch.
-    // Show an actionable message instead of a bare failure string.
-    const attemptedAt = new Date().toLocaleTimeString();
+    const sequence = ++loadSequence;
+    const locale = contentLocale();
+    const file = NOW_CONTENT[locale];
     terminalOutput.setAttribute('aria-live', 'polite'); // announce whatever we render
+
     try {
-      const response = await fetch('now.md', { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status} (${response.statusText})`);
-      terminalOutput.innerHTML = renderMarkdown(await response.text());
+      const markdown = await fetchMarkdown(file);
+      if (sequence !== loadSequence) return; // a newer request already won
+      terminalOutput.innerHTML = renderMarkdown(markdown);
       return;
     } catch (err) {
       console.warn(err);
-      const msg = err && err.message ? err.message : 'unknown error';
-      // Distinguish connection failures (host offline/DNS/proxy) from real 404s.
-      const isOffline = /net::(ERR_|ENOT|ECONN)|Failed to fetch|HTTP 0|TypeError|NetworkError/i.test(msg);
-      const suggestion = isOffline
-        ? 'The site is unreachable right now — check your connection or reload.'
-        : '';
-      terminalOutput.innerHTML =
-        `<p><strong>Could not load now.md.</strong> Reason: <code>${escapeHtml(msg)}</code>. ${suggestion}` +
-        `<br>Last attempt: ${escapeHtml(attemptedAt)}.</p>` +
-        `<p>Retry: <button type="button" class="terminal-link" id="retryNowBtn">try again</button></p>`;
-      const retry = document.getElementById('retryNowBtn');
-      if (retry) retry.addEventListener('click', loadNowMarkdown, { once: true });
+      if (sequence !== loadSequence) return;
+
+      const message = err && err.message ? err.message : t('now.unknownError');
+      if (locale === 'en') {
+        renderLoadFailure(message, file);
+        return;
+      }
+
+      // Spanish content is missing or failed: keep the dialog useful by showing
+      // English, announced once and labelled lang="en" for screen readers.
+      if (isMissingFile(message)) {
+        const host = renderEnglishFallback();
+        if (!host) return;
+        try {
+          const markdown = await fetchMarkdown(NOW_CONTENT.en);
+          if (sequence !== loadSequence) return;
+          host.innerHTML = renderMarkdown(markdown);
+        } catch (fallbackErr) {
+          console.warn(fallbackErr);
+          if (sequence !== loadSequence) return;
+          renderLoadFailure(message, file);
+        }
+        return;
+      }
+
+      try {
+        const markdown = await fetchMarkdown(NOW_CONTENT.en);
+        if (sequence !== loadSequence) return;
+        const host = renderEnglishFallback();
+        if (host) host.innerHTML = renderMarkdown(markdown);
+      } catch (fallbackErr) {
+        console.warn(fallbackErr);
+        if (sequence !== loadSequence) return;
+        renderLoadFailure(message, file);
+      }
     }
   }
 
   let bootTimer = null;
 
+  // The simulated command mirrors whichever file the current locale displays.
+  function currentCommand() {
+    return `cat ${NOW_CONTENT[contentLocale()]}`;
+  }
+
+  function updateDialogDescription() {
+    const desc = document.getElementById('nowDialogDesc');
+    if (desc) desc.textContent = t('now.desc', { command: currentCommand() });
+  }
+
   function runBootSequence() {
-    const command = 'cat now.md';
+    const command = currentCommand();
     let index = 0;
     typedCommand.textContent = '';
     terminalOutput.hidden = true;
@@ -333,11 +482,21 @@ function initNowPanel() {
 
   nowBtn.addEventListener('click', async () => {
     nowBtn.setAttribute('aria-expanded', 'true');
+    updateDialogDescription();
     await loadNowMarkdown();
     if (typeof nowDialog.showModal === 'function') nowDialog.showModal();
     else nowDialog.setAttribute('open', '');
     runBootSequence();
   });
+
+  // Keep the dialog coherent when the language changes while it is open: the
+  // description and the displayed Markdown both follow the new locale.
+  if (i18n) {
+    i18n.onChange(() => {
+      updateDialogDescription();
+      if (nowDialog.open) loadNowMarkdown();
+    });
+  }
 
   function closeNowDialog() {
     if (typeof nowDialog.close === 'function') nowDialog.close();
