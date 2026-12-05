@@ -277,6 +277,7 @@ function initMobileFullscreen() {
 document.addEventListener('DOMContentLoaded', async () => {
   await i18nReady;
   initNowPanel();
+  initIrcPanel();
 });
 
 function initNowPanel() {
@@ -518,5 +519,254 @@ function initNowPanel() {
     if (event.target === nowDialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) {
       closeNowDialog();
     }
+  });
+}
+
+
+function initIrcPanel() {
+  const API_URL = 'https://onrender.com'; // <-- Replace with your Render URL
+
+  const ircBtn = document.getElementById('ircBtn');
+  const ircDialog = document.getElementById('ircDialog');
+  const ircCloseBtn = document.getElementById('ircCloseBtn');
+  const ircMaxBtn = document.getElementById('ircMaxBtn');
+  const ircAuthForm = document.getElementById('ircAuthForm');
+  const ircTokenInput = document.getElementById('ircTokenInput');
+  const ircAuthError = document.getElementById('ircAuthError');
+  const ircRoom = document.getElementById('ircRoom');
+  const ircStatusText = document.getElementById('ircStatusText');
+  const ircWipeBtn = document.getElementById('ircWipeBtn');
+  const ircLogoutBtn = document.getElementById('ircLogoutBtn');
+  const ircAdminBar = document.getElementById('ircAdminBar');
+  const ircGenTokenForm = document.getElementById('ircGenTokenForm');
+  const ircNewNickInput = document.getElementById('ircNewNickInput');
+  const ircGeneratedToken = document.getElementById('ircGeneratedToken');
+  const ircTokenList = document.getElementById('ircTokenList');
+  const ircLog = document.getElementById('ircLog');
+  const ircSendForm = document.getElementById('ircSendForm');
+  const ircUserPrompt = document.getElementById('ircUserPrompt');
+  const ircMsgInput = document.getElementById('ircMsgInput');
+
+  if (!ircBtn || !ircDialog) return;
+
+  let currentToken = localStorage.getItem('dc_irc_token') || '';
+  let pollTimer = null;
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function setLockedUI(errorMsg = '') {
+    stopPolling();
+    ircRoom.hidden = true;
+    ircAdminBar.hidden = true;
+    ircWipeBtn.hidden = true;
+    ircLogoutBtn.hidden = true;
+    ircAuthForm.hidden = false;
+    ircStatusText.textContent = '[locked]';
+    if (errorMsg) {
+      ircAuthError.textContent = errorMsg;
+      ircAuthError.hidden = false;
+    } else {
+      ircAuthError.hidden = true;
+    }
+  }
+
+  async function syncIrc() {
+    if (!currentToken) return false;
+    try {
+      const res = await fetch(`${API_URL}/messages`, {
+        headers: { 'x-token': currentToken },
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        localStorage.removeItem('dc_irc_token');
+        currentToken = '';
+        setLockedUI('Access denied: invalid or revoked token.');
+        return false;
+      }
+
+      const data = await res.json();
+      ircAuthForm.hidden = true;
+      ircAuthError.hidden = true;
+      ircRoom.hidden = false;
+      ircLogoutBtn.hidden = false;
+      ircStatusText.textContent = `[${data.me}@#defcon-latam]`;
+      ircUserPrompt.textContent = `${data.me}$`;
+
+      const admin = Boolean(data.isAdmin);
+      ircWipeBtn.hidden = !admin;
+      ircAdminBar.hidden = !admin;
+
+      if (admin && Array.isArray(data.activeUsers)) {
+        ircTokenList.innerHTML = data.activeUsers
+          .map(
+            (u) =>
+              `<span class="irc-token-chip">${escapeHtml(u.nick)} ` +
+              `<button type="button" class="irc-inline-btn irc-danger-btn" data-revoke="${escapeHtml(u.token)}" aria-label="Revoke token for ${escapeHtml(u.nick)}">[×]</button></span>`
+          )
+          .join('');
+      }
+
+      const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
+      ircLog.innerHTML = (data.messages || [])
+        .map((m) => {
+          const nickClass = m.isAdmin ? 'irc-msg-nick is-admin' : 'irc-msg-nick';
+          const delBtn = admin
+            ? ` <button type="button" class="irc-inline-btn irc-danger-btn" data-del-msg="${escapeHtml(m.id)}" aria-label="Delete message from ${escapeHtml(m.nick)}">[×]</button>`
+            : '';
+          return (
+            `<div><span class="irc-msg-time">[${escapeHtml(m.time)}]</span> ` +
+            `<span class="${nickClass}">&lt;${escapeHtml(m.nick)}&gt;</span> ` +
+            `${escapeHtml(m.text)}${delBtn}</div>`
+          );
+        })
+        .join('');
+
+      if (wasAtBottom) ircLog.scrollTop = ircLog.scrollHeight;
+      return true;
+    } catch {
+      ircStatusText.textContent = '[offline]';
+      return false;
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(() => {
+      if (ircDialog.open && currentToken) syncIrc();
+    }, 3000);
+  }
+
+  ircBtn.addEventListener('click', async () => {
+    ircBtn.setAttribute('aria-expanded', 'true');
+    if (typeof ircDialog.showModal === 'function') ircDialog.showModal();
+    else ircDialog.setAttribute('open', '');
+
+    if (currentToken) {
+      const ok = await syncIrc();
+      if (ok) startPolling();
+    } else {
+      setLockedUI();
+      ircTokenInput.focus();
+    }
+  });
+
+  function closeIrcDialog() {
+    stopPolling();
+    if (typeof ircDialog.close === 'function') ircDialog.close();
+    else ircDialog.removeAttribute('open');
+    ircBtn.setAttribute('aria-expanded', 'false');
+    ircBtn.focus();
+  }
+
+  ircDialog.addEventListener('close', () => {
+    stopPolling();
+    ircBtn.setAttribute('aria-expanded', 'false');
+  });
+
+  ircCloseBtn.addEventListener('click', closeIrcDialog);
+  ircMaxBtn.addEventListener('click', closeIrcDialog);
+
+  ircDialog.addEventListener('click', (event) => {
+    const rect = ircDialog.getBoundingClientRect();
+    if (
+      event.target === ircDialog &&
+      (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)
+    ) {
+      closeIrcDialog();
+    }
+  });
+
+  ircAuthForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = ircTokenInput.value.trim();
+    if (!val) return;
+    currentToken = val;
+    localStorage.setItem('dc_irc_token', currentToken);
+    ircTokenInput.value = '';
+    const ok = await syncIrc();
+    if (ok) {
+      startPolling();
+      ircMsgInput.focus();
+    }
+  });
+
+  ircLogoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('dc_irc_token');
+    currentToken = '';
+    setLockedUI();
+    ircTokenInput.focus();
+  });
+
+  ircSendForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = ircMsgInput.value.trim();
+    if (!text || !currentToken) return;
+    ircMsgInput.value = '';
+    await fetch(`${API_URL}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-token': currentToken },
+      body: JSON.stringify({ text }),
+    });
+    syncIrc();
+  });
+
+  ircGenTokenForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nick = ircNewNickInput.value.trim() || 'guest';
+    const res = await fetch(`${API_URL}/admin/tokens`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-token': currentToken },
+      body: JSON.stringify({ nick }),
+    });
+    const data = await res.json();
+    if (data.token) {
+      ircGeneratedToken.textContent = `${data.nick}: ${data.token}`;
+      ircNewNickInput.value = '';
+      syncIrc();
+    }
+  });
+
+  ircTokenList.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-revoke]');
+    if (!btn) return;
+    const tok = btn.getAttribute('data-revoke');
+    await fetch(`${API_URL}/admin/tokens/${encodeURIComponent(tok)}`, {
+      method: 'DELETE',
+      headers: { 'x-token': currentToken },
+    });
+    syncIrc();
+  });
+
+  ircLog.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-del-msg]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-del-msg');
+    await fetch(`${API_URL}/admin/messages/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'x-token': currentToken },
+    });
+    syncIrc();
+  });
+
+  ircWipeBtn.addEventListener('click', async () => {
+    await fetch(`${API_URL}/admin/messages`, {
+      method: 'DELETE',
+      headers: { 'x-token': currentToken },
+    });
+    syncIrc();
   });
 }

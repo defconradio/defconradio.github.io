@@ -69,6 +69,9 @@
       <button type="button" id="nowBtn" class="footer-btn now-btn" aria-label="Now — what I am working on" aria-haspopup="dialog" aria-controls="nowDialog" aria-expanded="false">
         <span aria-hidden="true">Now</span>
       </button>
+      <button type="button" id="ircBtn" class="footer-btn now-btn" aria-label="IRC — chat terminal" aria-haspopup="dialog" aria-controls="ircDialog" aria-expanded="false">
+        <span aria-hidden="true">IRC</span>
+      </button>
 
       <a href="https://github.com/defconradio" target="_blank" rel="noopener noreferrer" class="footer-btn github-btn" aria-label="DEF CON Radio on GitHub">
         <svg class="footer-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -109,6 +112,75 @@
       <div id="terminalOutput" class="terminal-output" hidden></div>
       <div id="terminalIdlePrompt" class="terminal-idle-prompt" hidden aria-hidden="true">
         <span class="prompt-user">latam@defcon</span><span class="prompt-colon">:</span><span class="prompt-path">~/now</span><span class="prompt-dollar">$</span><span class="terminal-cursor">_</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- IRC terminal dialog (same Ubuntu terminal shell as the Now dialog) -->
+  <dialog id="ircDialog" class="now-dialog ubuntu-terminal" aria-labelledby="ircDialogTitle" aria-describedby="ircDialogDesc">
+    <div class="terminal-header">
+      <div class="window-buttons">
+        <button type="button" class="terminal-window-button terminal-close-btn" id="ircCloseBtn" aria-label="Close IRC terminal"></button>
+        <span class="terminal-window-button terminal-min-btn" aria-hidden="true"></span>
+        <button type="button" class="terminal-window-button terminal-max-btn" id="ircMaxBtn" aria-label="Close IRC terminal"></button>
+      </div>
+      <div class="terminal-title" id="ircDialogTitle">latam@defcon: ~/irc</div>
+      <div class="terminal-header-spacer" aria-hidden="true"></div>
+    </div>
+
+    <div class="terminal-body irc-terminal-body">
+      <p id="ircDialogDesc" class="visually-hidden">
+        Interactive Ubuntu terminal IRC client connected to #defcon-latam via token authentication.
+      </p>
+
+      <div class="terminal-nav irc-toolbar">
+        <span>channel: #defcon-latam · <span id="ircStatusText">[locked]</span></span>
+        <span class="irc-toolbar-actions">
+          <button type="button" class="terminal-link irc-inline-btn" id="ircWipeBtn" hidden>[wipe-chat]</button>
+          <button type="button" class="terminal-link irc-inline-btn" id="ircLogoutBtn" hidden>[exit]</button>
+        </span>
+      </div>
+
+      <!-- Step 1: Token Login -->
+      <form id="ircAuthForm" class="irc-auth-form">
+        <div class="irc-prompt-line">
+          <span class="prompt-user">latam@defcon</span><span class="prompt-colon">:</span><span class="prompt-path">~/irc</span><span class="prompt-dollar">$</span>
+          <span>ssh -i token #defcon-latam</span>
+        </div>
+        <div class="irc-input-row">
+          <label for="ircTokenInput" class="visually-hidden">Invite token</label>
+          <span class="prompt-user" aria-hidden="true">token&gt;</span>
+          <input id="ircTokenInput" class="irc-input" type="password" autocomplete="off" placeholder="dclat_xxxxxxxxxxxx" required />
+          <button type="submit" class="terminal-link irc-inline-btn">[connect]</button>
+        </div>
+        <p id="ircAuthError" class="irc-error" role="alert" hidden></p>
+      </form>
+
+      <!-- Step 2: Connected IRC Room -->
+      <div id="ircRoom" class="irc-room" hidden>
+        <!-- Admin Controls (Only visible when logged in with ADMIN_TOKEN) -->
+        <div id="ircAdminBar" class="irc-admin-bar" hidden>
+          <form id="ircGenTokenForm" class="irc-admin-gen">
+            <label for="ircNewNickInput" class="visually-hidden">New user nickname</label>
+            <span class="now-heading" style="margin:0;"># admin:</span>
+            <input id="ircNewNickInput" class="irc-input irc-input-sm" type="text" maxlength="16" placeholder="nick" />
+            <button type="submit" class="terminal-link irc-inline-btn">[+token]</button>
+            <span id="ircGeneratedToken" class="irc-token-output"></span>
+          </form>
+          <div id="ircTokenList" class="irc-token-list"></div>
+        </div>
+
+        <!-- Scrollable IRC Message Feed -->
+        <div id="ircLog" class="irc-log" role="log" aria-live="polite" aria-label="IRC chat messages"></div>
+
+        <!-- Live Prompt Input -->
+        <form id="ircSendForm" class="irc-send-form">
+          <label for="ircMsgInput" class="visually-hidden">Message to #defcon-latam</label>
+          <span id="ircUserPrompt" class="prompt-user">guest$</span>
+          <input id="ircMsgInput" class="irc-input" type="text" maxlength="500" autocomplete="off" placeholder="type message..." />
+          <button type="submit" class="terminal-link irc-inline-btn">[send]</button>
+          <span class="terminal-cursor" aria-hidden="true">_</span>
+        </form>
       </div>
     </div>
   </dialog>
