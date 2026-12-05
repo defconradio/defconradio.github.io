@@ -524,7 +524,7 @@ function initNowPanel() {
 
 
 function initIrcPanel() {
-  const API_URL = 'https://onrender.com'; // <-- Replace with your Render URL
+  const API_URL = 'http://localhost:3000'; // <-- Replace with your Render URL
 
   const ircBtn = document.getElementById('ircBtn');
   const ircDialog = document.getElementById('ircDialog');
@@ -533,6 +533,9 @@ function initIrcPanel() {
   const ircAuthForm = document.getElementById('ircAuthForm');
   const ircTokenInput = document.getElementById('ircTokenInput');
   const ircAuthError = document.getElementById('ircAuthError');
+  const ircEmailInput = document.getElementById('ircEmailInput');
+  const ircSendTokenBtn = document.getElementById('ircSendTokenBtn');
+  const ircAuthStatus = document.getElementById('ircAuthStatus');
   const ircRoom = document.getElementById('ircRoom');
   const ircStatusText = document.getElementById('ircStatusText');
   const ircWipeBtn = document.getElementById('ircWipeBtn');
@@ -576,6 +579,7 @@ function initIrcPanel() {
     ircLogoutBtn.hidden = true;
     ircAuthForm.hidden = false;
     ircStatusText.textContent = '[locked]';
+    ircAuthStatus.hidden = true;
     if (errorMsg) {
       ircAuthError.textContent = errorMsg;
       ircAuthError.hidden = false;
@@ -701,6 +705,43 @@ function initIrcPanel() {
     if (ok) {
       startPolling();
       ircMsgInput.focus();
+    }
+  });
+
+  // No token yet? Ask for an email; the API mails a fresh token to it.
+  ircSendTokenBtn.addEventListener('click', async () => {
+    ircAuthError.hidden = true;
+    ircAuthStatus.hidden = true;
+    const email = ircEmailInput.value.trim();
+    if (!email) {
+      ircAuthError.textContent = 'Enter your email address first.';
+      ircAuthError.hidden = false;
+      ircEmailInput.focus();
+      return;
+    }
+    ircSendTokenBtn.disabled = true;
+    try {
+      const res = await fetch(`${API_URL}/invite`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        ircAuthError.textContent = data.error || 'Could not send the email - try again later.';
+        ircAuthError.hidden = false;
+      } else {
+        ircAuthStatus.textContent = 'Token sent to your email. Check your inbox (and spam).';
+        ircAuthStatus.hidden = false;
+        ircEmailInput.value = '';
+        ircTokenInput.focus();
+      }
+    } catch (err) {
+      console.error('invite failed:', err);
+      ircAuthError.textContent = 'Network error - try again later.';
+      ircAuthError.hidden = false;
+    } finally {
+      ircSendTokenBtn.disabled = false;
     }
   });
 

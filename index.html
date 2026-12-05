@@ -148,11 +148,18 @@
           <span>ssh -i token #defcon-latam</span>
         </div>
         <div class="irc-input-row">
+          <label for="ircEmailInput" class="visually-hidden">Email to receive your token</label>
+          <span class="prompt-user" aria-hidden="true">email&gt;</span>
+          <input id="ircEmailInput" class="irc-input" type="email" autocomplete="email" placeholder="you@example.com" />
+          <button type="button" class="terminal-link irc-inline-btn" id="ircSendTokenBtn">[send-token]</button>
+        </div>
+        <div class="irc-input-row">
           <label for="ircTokenInput" class="visually-hidden">Invite token</label>
           <span class="prompt-user" aria-hidden="true">token&gt;</span>
           <input id="ircTokenInput" class="irc-input" type="password" autocomplete="off" placeholder="dclat_xxxxxxxxxxxx" required />
           <button type="submit" class="terminal-link irc-inline-btn">[connect]</button>
         </div>
+        <p id="ircAuthStatus" class="irc-ok" role="status" hidden></p>
         <p id="ircAuthError" class="irc-error" role="alert" hidden></p>
       </form>
 
