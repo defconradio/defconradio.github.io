@@ -1,6 +1,7 @@
 ---
 name: new-page
 description: Scaffolds a new user-facing HTML page for defcon.lat with the mandatory axe-core accessibility baseline.
+disable-model-invocation: true
 ---
 Scaffold a new page for this static site:
 
