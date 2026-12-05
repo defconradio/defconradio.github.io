@@ -17,7 +17,7 @@ ruleset — see [`docs/ruleset.json`](docs/ruleset.json).
 | Domain | Status | Repository evidence |
 |---|---|---|
 | **Domain 1: Prepare Agent Architecture and SDLC Processes** | ✅ Implemented | [Copilot instructions](.github/copilot-instructions.md), [PR template](.github/pull_request_template.md), [CI workflow](.github/workflows/accessibility.yml), [Ruleset](docs/ruleset.json), [Domain 1 guide](docs/GH-600-Domain-1-SDLC-Guide.md) |
-| **Domain 2: Implement Tool Use and Environment Interaction** | ✅ Implemented | [A11y reviewer agent](.github/agents/a11y-reviewer.agent.md), [New-page prompt](.github/prompts/new-page.prompt.md), [axe gate script](scripts/a11y-check.mjs), [Domain 2 guide](docs/GH-600-Domain-2-SDLC-Guide.md) |
+| **Domain 2: Implement Tool Use and Environment Interaction** | ✅ Implemented | [A11y reviewer agent](.github/agents/a11y-reviewer.agent.md), [New-page skill](.github/skills/new-page/SKILL.md), [axe gate script](scripts/a11y-check.mjs), [Domain 2 guide](docs/GH-600-Domain-2-SDLC-Guide.md) |
 | **Domain 3: Manage Memory, State, and Execution** | ⬜ Planned | Session state, resume/continue behavior, durable handoff artifacts |
 | **Domain 4: Evaluation, Error Analysis, and Tuning** | ⬜ Planned | Test evidence, scan artifacts, root-cause reports |
 | **Domain 5: Orchestrate Multi-Agent Coordination** | ⬜ Planned | Agent handoffs, conflict prevention |
@@ -30,7 +30,7 @@ ruleset — see [`docs/ruleset.json`](docs/ruleset.json).
 - [x] CI axe-core gate with required status check (`axe-core`) enforced by ruleset
 - [x] Domain 1 & 2 guides in `docs/`
 - [x] Custom a11y reviewer agent (read-only)
-- [x] Reusable new-page prompt with the accessibility baseline
+- [x] Reusable new-page skill with the accessibility baseline
 - [ ] Add memory/session handoff conventions (Domain 3)
 - [ ] Add evaluation artifacts and root-cause run reports (Domain 4)
 - [ ] Add multi-agent orchestration examples (Domain 5)
