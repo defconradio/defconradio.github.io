@@ -70,6 +70,7 @@ captures/
 scp
 /temp
 /raw_assets
+/chat
 *.har
 # End of file
 

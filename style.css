@@ -846,6 +846,199 @@ dialog#nowDialog:not([open]) {
   outline-offset: 2px;
 }
 
+/* ==========================================================================
+   IRC Terminal Dialog (matches Now Ubuntu Terminal)
+   ========================================================================== */
+dialog#ircDialog:not([open]) {
+  display: none;
+}
+
+.irc-terminal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.irc-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.irc-toolbar-actions {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.irc-inline-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--ui-font-family);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.irc-inline-btn:hover {
+  color: #ffffff;
+}
+
+.irc-inline-btn:focus-visible,
+.irc-input:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.irc-danger-btn {
+  color: #ff8a80;
+  text-decoration: underline;
+}
+
+.irc-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.irc-input-row,
+.irc-send-form,
+.irc-admin-gen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* display:flex above outranks the [hidden] attribute, so guard it explicitly:
+   the login fields must disappear once a visitor is connected. */
+.irc-auth-form[hidden],
+.irc-input-row[hidden],
+.irc-send-form[hidden],
+.irc-admin-gen[hidden] {
+  display: none;
+}
+
+.irc-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-family: var(--ui-font-family);
+  font-size: inherit;
+  padding: 4px 8px;
+}
+
+.irc-input::placeholder {
+  color: rgba(240, 238, 230, 0.65);
+}
+
+.irc-input-sm {
+  max-width: 120px;
+  padding: 2px 6px;
+}
+
+.irc-error {
+  color: #ff8a80;
+  margin: 0;
+}
+
+.irc-ok {
+  color: #8ae234;
+  margin: 0;
+}
+
+.irc-note {
+  color: #babdb6;
+  font-size: 0.85em;
+  margin: 0;
+}
+
+.irc-room {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.irc-room[hidden],
+.irc-admin-bar[hidden],
+.irc-error[hidden],
+.irc-inline-btn[hidden] {
+  display: none;
+}
+
+.irc-admin-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.irc-admin-gen {
+  flex-wrap: wrap;
+}
+
+.irc-token-output {
+  color: #8ae234;
+  user-select: all;
+  word-break: break-all;
+}
+
+.irc-token-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.irc-token-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.irc-log {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+  word-break: break-word;
+}
+
+.irc-msg-time {
+  color: #babdb6;
+}
+
+.irc-system-line {
+  color: #ff8a80;
+}
+
+.irc-msg-nick {
+  color: #729fcf;
+  font-weight: 700;
+}
+
+.irc-msg-nick.is-admin {
+  color: #e95420;
+}
+
 /* Respect the operating system "reduce motion" setting */
 @media (prefers-reduced-motion: reduce) {
   #sea,
