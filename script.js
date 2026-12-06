@@ -491,9 +491,11 @@ function initNowPanel() {
   });
 
   // "./chat" in the ls -la nav opens the chat with the exact same behavior
-  // as the footer "Let's talk" button.
+  // as the footer "Let's talk" button — and closes this window first so the
+  // now terminal does not sit behind the chat.
   document.getElementById('nowChatLink').addEventListener('click', (event) => {
     event.preventDefault();
+    closeNowDialog();
     document.getElementById('talkBtn').click();
   });
 
