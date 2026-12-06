@@ -490,6 +490,13 @@ function initNowPanel() {
     runBootSequence();
   });
 
+  // "./chat" in the ls -la nav opens the chat with the exact same behavior
+  // as the footer "Let's talk" button.
+  document.getElementById('nowChatLink').addEventListener('click', (event) => {
+    event.preventDefault();
+    document.getElementById('talkBtn').click();
+  });
+
   // Keep the dialog coherent when the language changes while it is open: the
   // description and the displayed Markdown both follow the new locale.
   if (i18n) {
