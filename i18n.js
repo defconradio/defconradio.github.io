@@ -55,7 +55,7 @@ const MESSAGES = {
     'now.retryAction': 'try again',
     'now.unknownError': 'unknown error',
     'now.fallbackNotice': 'The Spanish version is unavailable right now \u2014 showing the English content.',
-    'irc.privacyNote': "This chat is public. Nothing is recorded - no messages, no email metadata, nothing. Everything lives in memory only. It's a safe place; use it with respect.",
+    'irc.privacyNote': "This chat is public. Nothing is recorded but the last 20 messages of the room - no email metadata, nothing else. Everything else lives in memory only. It's a safe place; use it with respect.",
   },
   es: {
     'page.skipLink': 'Saltar al contenido principal',
@@ -85,7 +85,7 @@ const MESSAGES = {
     'now.retryAction': 'intentar de nuevo',
     'now.unknownError': 'error desconocido',
     'now.fallbackNotice': 'La versi\u00f3n en espa\u00f1ol no est\u00e1 disponible en este momento; se muestra el contenido en ingl\u00e9s.',
-    'irc.privacyNote': 'Este chat es p\u00fablico. No se guarda nada: ni mensajes, ni metadatos de correo, nada. Todo vive solo en memoria. Es un lugar seguro; \u00fasalo con respeto.',
+    'irc.privacyNote': 'Este chat es p\u00fablico. No se guarda nada salvo los \u00faltimos 20 mensajes de la sala, ni metadatos de correo ni nada m\u00e1s. Todo lo dem\u00e1s vive solo en memoria. Es un lugar seguro; \u00fasalo con respeto.',
   },
 };
 

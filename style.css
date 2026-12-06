@@ -888,6 +888,18 @@ dialog#ircDialog:not([open]) {
   color: #ffffff;
 }
 
+/* Cold-start feedback: [connect] blinks while the request is in flight so a
+   click never looks dead while Render's free instance wakes up. Stopped under
+   prefers-reduced-motion (below); the live status text still announces the wait. */
+.irc-inline-btn.is-connecting {
+  animation: connect-blink 0.8s step-end infinite;
+}
+
+@keyframes connect-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
 .irc-inline-btn:focus-visible,
 .irc-input:focus-visible {
   outline: 2px solid #ffffff;
@@ -1045,7 +1057,8 @@ dialog#ircDialog:not([open]) {
   #bern,
   .radio-btn:not(.playing),
   .radio-btn:not(.playing) .radio-status-dot,
-  .terminal-cursor {
+  .terminal-cursor,
+  .irc-inline-btn.is-connecting {
     animation: none;
   }
 
