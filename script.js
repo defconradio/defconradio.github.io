@@ -654,9 +654,18 @@ function initIrcPanel() {
   function startPolling() {
     stopPolling();
     pollTimer = setInterval(() => {
-      if (ircDialog.open && currentToken) syncIrc();
+      if (ircDialog.open && currentToken && !document.hidden) syncIrc();
     }, 3000);
   }
+
+  // Standard for REST polling: poll while visible, stop while hidden. With
+  // several tabs open, only the visible one should hit the API - background
+  // tabs used to poll too, which turned 3s into a request every ~750ms and
+  // buried the Render logs. On return, catch up with one immediate sync.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !ircDialog.open || !currentToken) return;
+    syncIrc();
+  });
 
   ircBtn.addEventListener('click', async () => {
     ircBtn.setAttribute('aria-expanded', 'true');

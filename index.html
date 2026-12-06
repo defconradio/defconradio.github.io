@@ -116,17 +116,17 @@
   <dialog id="ircDialog" class="now-dialog ubuntu-terminal" aria-labelledby="ircDialogTitle" aria-describedby="ircDialogDesc">
     <div class="terminal-header">
       <div class="window-buttons">
-        <button type="button" class="terminal-window-button terminal-close-btn" id="ircCloseBtn" aria-label="Close IRC terminal"></button>
+        <button type="button" class="terminal-window-button terminal-close-btn" id="ircCloseBtn" aria-label="Close chat terminal"></button>
         <span class="terminal-window-button terminal-min-btn" aria-hidden="true"></span>
-        <button type="button" class="terminal-window-button terminal-max-btn" id="ircMaxBtn" aria-label="Close IRC terminal"></button>
+        <button type="button" class="terminal-window-button terminal-max-btn" id="ircMaxBtn" aria-label="Close chat terminal"></button>
       </div>
-      <div class="terminal-title" id="ircDialogTitle">latam@defcon: ~/irc</div>
+      <div class="terminal-title" id="ircDialogTitle">latam@defcon: ~/chat</div>
       <div class="terminal-header-spacer" aria-hidden="true"></div>
     </div>
 
     <div class="terminal-body irc-terminal-body">
       <p id="ircDialogDesc" class="visually-hidden">
-        Interactive Ubuntu terminal IRC client connected to #defcon.lat via token authentication.
+        Interactive Ubuntu terminal chat client connected to #defcon.lat via token authentication.
       </p>
 
       <div class="terminal-nav irc-toolbar">
@@ -140,7 +140,7 @@
       <!-- Step 1: Token Login -->
       <form id="ircAuthForm" class="irc-auth-form">
         <div class="irc-prompt-line">
-          <span class="prompt-user">latam@defcon</span><span class="prompt-colon">:</span><span class="prompt-path">~/irc</span><span class="prompt-dollar">$</span>
+          <span class="prompt-user">latam@defcon</span><span class="prompt-colon">:</span><span class="prompt-path">~/chat</span><span class="prompt-dollar">$</span>
           <span>ssh -i token #defcon.lat</span>
         </div>
         <div class="irc-input-row">
@@ -175,7 +175,7 @@
         </div>
 
         <!-- Scrollable IRC Message Feed -->
-        <div id="ircLog" class="irc-log" role="log" aria-live="polite" aria-label="IRC chat messages"></div>
+        <div id="ircLog" class="irc-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
 
         <!-- Live Prompt Input -->
         <form id="ircSendForm" class="irc-send-form">
