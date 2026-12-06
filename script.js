@@ -526,7 +526,7 @@ function initNowPanel() {
 function initIrcPanel() {
   const API_URL = 'http://localhost:3000'; // <-- Replace with your Render URL
 
-  const ircBtn = document.getElementById('ircBtn');
+  const ircBtn = document.getElementById('talkBtn');
   const ircDialog = document.getElementById('ircDialog');
   const ircCloseBtn = document.getElementById('ircCloseBtn');
   const ircMaxBtn = document.getElementById('ircMaxBtn');
@@ -721,10 +721,11 @@ function initIrcPanel() {
     }
     ircSendTokenBtn.disabled = true;
     try {
+      const lang = i18n ? i18n.getLocale() : 'en';
       const res = await fetch(`${API_URL}/invite`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, lang }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

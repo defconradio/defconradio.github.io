@@ -944,6 +944,12 @@ dialog#ircDialog:not([open]) {
   margin: 0;
 }
 
+.irc-note {
+  color: #babdb6;
+  font-size: 0.85em;
+  margin: 0;
+}
+
 .irc-room {
   flex: 1 1 auto;
   min-height: 0;

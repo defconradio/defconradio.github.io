@@ -55,6 +55,7 @@ const MESSAGES = {
     'now.retryAction': 'try again',
     'now.unknownError': 'unknown error',
     'now.fallbackNotice': 'The Spanish version is unavailable right now \u2014 showing the English content.',
+    'irc.privacyNote': "This chat is public. Nothing is recorded - no messages, no email metadata, nothing. Everything lives in memory only. It's a safe place; use it with respect.",
   },
   es: {
     'page.skipLink': 'Saltar al contenido principal',
@@ -84,6 +85,7 @@ const MESSAGES = {
     'now.retryAction': 'intentar de nuevo',
     'now.unknownError': 'error desconocido',
     'now.fallbackNotice': 'La versi\u00f3n en espa\u00f1ol no est\u00e1 disponible en este momento; se muestra el contenido en ingl\u00e9s.',
+    'irc.privacyNote': 'Este chat es p\u00fablico. No se guarda nada: ni mensajes, ni metadatos de correo, nada. Todo vive solo en memoria. Es un lugar seguro; \u00fasalo con respeto.',
   },
 };
 
@@ -109,6 +111,7 @@ const BINDINGS = [
   { selector: '.terminal-nav', attrs: { 'aria-label': 'now.navLabel' } },
   { selector: '#nowCloseBtn', attrs: { 'aria-label': 'now.closeLabel' } },
   { selector: '#nowMaxBtn', attrs: { 'aria-label': 'now.maxLabel' } },
+  { selector: '#ircPrivacyNote', text: 'irc.privacyNote' },
 ];
 
 const state = { locale: DEFAULT_LOCALE };
