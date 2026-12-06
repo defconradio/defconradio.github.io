@@ -126,11 +126,11 @@
 
     <div class="terminal-body irc-terminal-body">
       <p id="ircDialogDesc" class="visually-hidden">
-        Interactive Ubuntu terminal IRC client connected to #defcon-latam via token authentication.
+        Interactive Ubuntu terminal IRC client connected to #defcon.lat via token authentication.
       </p>
 
       <div class="terminal-nav irc-toolbar">
-        <span>channel: #defcon-latam · <span id="ircStatusText">[locked]</span></span>
+        <span>channel: #defcon.lat · <span id="ircStatusText">[locked]</span></span>
         <span class="irc-toolbar-actions">
           <button type="button" class="terminal-link irc-inline-btn" id="ircWipeBtn" hidden>[wipe-chat]</button>
           <button type="button" class="terminal-link irc-inline-btn" id="ircLogoutBtn" hidden>[exit]</button>
@@ -141,7 +141,7 @@
       <form id="ircAuthForm" class="irc-auth-form">
         <div class="irc-prompt-line">
           <span class="prompt-user">latam@defcon</span><span class="prompt-colon">:</span><span class="prompt-path">~/irc</span><span class="prompt-dollar">$</span>
-          <span>ssh -i token #defcon-latam</span>
+          <span>ssh -i token #defcon.lat</span>
         </div>
         <div class="irc-input-row">
           <label for="ircEmailInput" class="visually-hidden">Email to receive your token</label>
@@ -179,7 +179,7 @@
 
         <!-- Live Prompt Input -->
         <form id="ircSendForm" class="irc-send-form">
-          <label for="ircMsgInput" class="visually-hidden">Message to #defcon-latam</label>
+          <label for="ircMsgInput" class="visually-hidden">Message to #defcon.lat</label>
           <span id="ircUserPrompt" class="prompt-user">guest$</span>
           <input id="ircMsgInput" class="irc-input" type="text" maxlength="500" autocomplete="off" placeholder="type message..." />
           <button type="submit" class="terminal-link irc-inline-btn">[send]</button>

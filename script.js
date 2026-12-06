@@ -609,7 +609,7 @@ function initIrcPanel() {
       ircAuthError.hidden = true;
       ircRoom.hidden = false;
       ircLogoutBtn.hidden = false;
-      ircStatusText.textContent = `[${data.me}@#defcon-latam]`;
+      ircStatusText.textContent = `[${data.me}@#defcon.lat]`;
       ircUserPrompt.textContent = `${data.me}$`;
 
       const admin = Boolean(data.isAdmin);
