@@ -729,7 +729,8 @@ function initIrcPanel() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        ircAuthError.textContent = data.error || 'Could not send the email - try again later.';
+        const wait = data.retryAfterSeconds ? ` (about ${Math.ceil(data.retryAfterSeconds / 60)} min)` : '';
+        ircAuthError.textContent = (data.error || 'Could not send the email - try again later.') + wait;
         ircAuthError.hidden = false;
       } else {
         ircAuthStatus.textContent = 'Token sent to your email. Check your inbox (and spam).';
@@ -753,16 +754,38 @@ function initIrcPanel() {
     ircTokenInput.focus();
   });
 
+  // Client-side-only status line (e.g. "slow down"); it is never stored server-side.
+  function appendSystemLine(text) {
+    const line = document.createElement('div');
+    line.className = 'irc-system-line';
+    line.setAttribute('role', 'status');
+    line.textContent = '! ' + text;
+    ircLog.appendChild(line);
+    ircLog.scrollTop = ircLog.scrollHeight;
+  }
+
   ircSendForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = ircMsgInput.value.trim();
     if (!text || !currentToken) return;
     ircMsgInput.value = '';
-    await fetch(`${API_URL}/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-token': currentToken },
-      body: JSON.stringify({ text }),
-    });
+    try {
+      const res = await fetch(`${API_URL}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-token': currentToken },
+        body: JSON.stringify({ text }),
+      });
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        appendSystemLine(data.error || 'Slow down - too many messages.');
+      } else if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        appendSystemLine(data.error || 'Message could not be sent.');
+      }
+    } catch (err) {
+      console.error('send failed:', err);
+      appendSystemLine('Network error - message not sent.');
+    }
     syncIrc();
   });
 

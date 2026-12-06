@@ -913,6 +913,15 @@ dialog#ircDialog:not([open]) {
   gap: 8px;
 }
 
+/* display:flex above outranks the [hidden] attribute, so guard it explicitly:
+   the login fields must disappear once a visitor is connected. */
+.irc-auth-form[hidden],
+.irc-input-row[hidden],
+.irc-send-form[hidden],
+.irc-admin-gen[hidden] {
+  display: none;
+}
+
 .irc-input {
   flex: 1 1 auto;
   min-width: 0;
@@ -1015,6 +1024,10 @@ dialog#ircDialog:not([open]) {
 
 .irc-msg-time {
   color: #babdb6;
+}
+
+.irc-system-line {
+  color: #ff8a80;
 }
 
 .irc-msg-nick {
