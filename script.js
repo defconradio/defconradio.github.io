@@ -609,8 +609,10 @@ function initIrcPanel() {
       ircAuthError.hidden = true;
       ircRoom.hidden = false;
       ircLogoutBtn.hidden = false;
-      ircStatusText.textContent = `[${data.me}@#defcon.lat]`;
-      ircUserPrompt.textContent = `${data.me}$`;
+      ircStatusText.textContent = '[connected]';
+      // Local part only: nicks are stored as user@defcon.lat, but the prompt
+      // reads like a plain shell user: betthis45$
+      ircUserPrompt.textContent = `${data.me.split('@')[0]}$`;
 
       const admin = Boolean(data.isAdmin);
       ircWipeBtn.hidden = !admin;
@@ -635,7 +637,7 @@ function initIrcPanel() {
             : '';
           return (
             `<div><span class="irc-msg-time">[${escapeHtml(m.time)}]</span> ` +
-            `<span class="${nickClass}">&lt;${escapeHtml(m.nick)}&gt;</span> ` +
+            `<span class="${nickClass}">&lt;${escapeHtml(m.nick.split('@')[0])}&gt;</span> ` +
             `${escapeHtml(m.text)}${delBtn}</div>`
           );
         })
