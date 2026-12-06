@@ -10,6 +10,39 @@
  */
 let i18n = null;
 
+// --- dialog switching ---------------------------------------------------
+// The footer (Now / GitHub / Let's talk) sits inside a modal dialog's inert
+// region, so a click there lands on the dialog backdrop instead of the
+// button. A backdrop click over another dialog's button therefore means
+// "switch to that dialog", and closes must not hand focus back to the footer
+// button we are leaving - the newly opened dialog receives it instead.
+let suppressFocusReturn = false;
+
+function isBackdropClick(dialog, event) {
+  const rect = dialog.getBoundingClientRect();
+  return (
+    event.target === dialog &&
+    (event.clientX < rect.left || event.clientX > rect.right ||
+     event.clientY < rect.top || event.clientY > rect.bottom)
+  );
+}
+
+function insideRect(event, el) {
+  const rect = el.getBoundingClientRect();
+  return (
+    event.clientX >= rect.left && event.clientX <= rect.right &&
+    event.clientY >= rect.top && event.clientY <= rect.bottom
+  );
+}
+
+function closeWithoutFocusReturn(dialog, button) {
+  suppressFocusReturn = true;
+  if (typeof dialog.close === 'function') dialog.close();
+  else dialog.removeAttribute('open');
+  button.setAttribute('aria-expanded', 'false');
+  suppressFocusReturn = false;
+}
+
 /**
  * Dynamic import() needs CORS, which a file:// page cannot satisfy, so the same
  * file is retried as a classic <script> (classic scripts are exempt from CORS).
@@ -482,6 +515,11 @@ function initNowPanel() {
   }
 
   nowBtn.addEventListener('click', async () => {
+    // Toggle: clicking Now while its own dialog is open just closes it.
+    if (nowDialog.open) {
+      closeNowDialog();
+      return;
+    }
     nowBtn.setAttribute('aria-expanded', 'true');
     updateDialogDescription();
     await loadNowMarkdown();
@@ -495,7 +533,7 @@ function initNowPanel() {
   // now terminal does not sit behind the chat.
   document.getElementById('nowChatLink').addEventListener('click', (event) => {
     event.preventDefault();
-    closeNowDialog();
+    closeWithoutFocusReturn(nowDialog, nowBtn);
     document.getElementById('talkBtn').click();
   });
 
@@ -512,7 +550,7 @@ function initNowPanel() {
     if (typeof nowDialog.close === 'function') nowDialog.close();
     else nowDialog.removeAttribute('open');
     nowBtn.setAttribute('aria-expanded', 'false');
-    nowBtn.focus();
+    if (!suppressFocusReturn) nowBtn.focus();
   }
 
   // Keep aria-expanded accurate when the dialog is dismissed via the Esc key
@@ -523,9 +561,14 @@ function initNowPanel() {
   nowCloseBtn.addEventListener('click', closeNowDialog);
   nowMaxBtn.addEventListener('click', closeNowDialog);
 
+  // Outside click closes, unless it landed on the footer over Let's talk:
+  // then this window closes and the chat opens instead of nothing happening.
   nowDialog.addEventListener('click', (event) => {
-    const rect = nowDialog.getBoundingClientRect();
-    if (event.target === nowDialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) {
+    if (!isBackdropClick(nowDialog, event)) return;
+    if (insideRect(event, document.getElementById('talkBtn'))) {
+      closeWithoutFocusReturn(nowDialog, nowBtn);
+      document.getElementById('talkBtn').click();
+    } else {
       closeNowDialog();
     }
   });
@@ -677,6 +720,11 @@ function initIrcPanel() {
   });
 
   ircBtn.addEventListener('click', async () => {
+    // Toggle: clicking Let's talk while the chat is open just closes it.
+    if (ircDialog.open) {
+      closeIrcDialog();
+      return;
+    }
     ircBtn.setAttribute('aria-expanded', 'true');
     if (typeof ircDialog.showModal === 'function') ircDialog.showModal();
     else ircDialog.setAttribute('open', '');
@@ -695,7 +743,7 @@ function initIrcPanel() {
     if (typeof ircDialog.close === 'function') ircDialog.close();
     else ircDialog.removeAttribute('open');
     ircBtn.setAttribute('aria-expanded', 'false');
-    ircBtn.focus();
+    if (!suppressFocusReturn) ircBtn.focus();
   }
 
   ircDialog.addEventListener('close', () => {
@@ -706,12 +754,14 @@ function initIrcPanel() {
   ircCloseBtn.addEventListener('click', closeIrcDialog);
   ircMaxBtn.addEventListener('click', closeIrcDialog);
 
+  // Outside click closes, unless it landed on the footer over Now: then the
+  // chat closes and the now terminal opens instead of nothing happening.
   ircDialog.addEventListener('click', (event) => {
-    const rect = ircDialog.getBoundingClientRect();
-    if (
-      event.target === ircDialog &&
-      (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)
-    ) {
+    if (!isBackdropClick(ircDialog, event)) return;
+    if (insideRect(event, document.getElementById('nowBtn'))) {
+      closeWithoutFocusReturn(ircDialog, ircBtn);
+      document.getElementById('nowBtn').click();
+    } else {
       closeIrcDialog();
     }
   });
