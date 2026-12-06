@@ -524,7 +524,9 @@ function initNowPanel() {
 
 
 function initIrcPanel() {
-  const API_URL = 'http://localhost:3000'; // <-- Replace with your Render URL
+  // Local dev serves the page from localhost, where the API also runs on :3000.
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  const API_URL = isLocal ? 'http://localhost:3000' : 'https://defcon-chat-api.onrender.com';
 
   const ircBtn = document.getElementById('talkBtn');
   const ircDialog = document.getElementById('ircDialog');
