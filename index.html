@@ -153,11 +153,11 @@
           <label for="ircTokenInput" class="visually-hidden">Invite token</label>
           <span class="prompt-user" aria-hidden="true">token&gt;</span>
           <input id="ircTokenInput" class="irc-input" type="password" autocomplete="off" placeholder="dclat_xxxxxxxxxxxx" required />
-          <button type="submit" class="terminal-link irc-inline-btn">[connect]</button>
+          <button type="submit" class="terminal-link irc-inline-btn" id="ircConnectBtn">[connect]</button>
         </div>
         <p id="ircAuthStatus" class="irc-ok" role="status" hidden></p>
         <p id="ircAuthError" class="irc-error" role="alert" hidden></p>
-        <p id="ircPrivacyNote" class="irc-note" lang="en">This chat is public. Nothing is recorded - no messages, no email metadata, nothing. Everything lives in memory only. It's a safe place; use it with respect.</p>
+        <p id="ircPrivacyNote" class="irc-note" lang="en">This chat is public. Nothing is recorded but the last 20 messages of the room - no email metadata, nothing else. Everything else lives in memory only. It's a safe place; use it with respect.</p>
       </form>
 
       <!-- Step 2: Connected IRC Room -->

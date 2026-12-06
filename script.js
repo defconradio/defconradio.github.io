@@ -589,6 +589,7 @@ function initIrcPanel() {
   const ircAuthError = document.getElementById('ircAuthError');
   const ircEmailInput = document.getElementById('ircEmailInput');
   const ircSendTokenBtn = document.getElementById('ircSendTokenBtn');
+  const ircConnectBtn = document.getElementById('ircConnectBtn');
   const ircAuthStatus = document.getElementById('ircAuthStatus');
   const ircRoom = document.getElementById('ircRoom');
   const ircStatusText = document.getElementById('ircStatusText');
@@ -642,17 +643,49 @@ function initIrcPanel() {
     }
   }
 
-  async function syncIrc() {
+  // Render Free sleeps after ~15 min idle: the first request wakes the
+  // instance (several seconds) or fails while it boots. Blink [connect] and
+  // announce the wait so a click never looks dead while the server comes
+  // online. `opts.connecting` marks an explicit connect attempt so failures
+  // can tell "server waking up" apart from "bad token".
+  function setConnecting(on) {
+    ircConnectBtn.classList.toggle('is-connecting', on);
+    ircConnectBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+    // Deliberately not disabled: toggling disabled drops keyboard focus off
+    // the button, and Enter could then no longer resubmit the form after a
+    // cold start. The `connecting` flag is what blocks double submits.
+    if (on) {
+      ircAuthError.hidden = true;
+      ircAuthStatus.textContent = 'Connecting... the server may be waking up.';
+      ircAuthStatus.hidden = false;
+    } else if (!ircAuthStatus.hidden) {
+      ircAuthStatus.hidden = true;
+      ircAuthStatus.textContent = '';
+    }
+  }
+
+  async function syncIrc(opts = {}) {
     if (!currentToken) return false;
+    if (opts.connecting) ircStatusText.textContent = '[connecting]';
     try {
       const res = await fetch(`${API_URL}/messages`, {
         headers: { 'x-token': currentToken },
         cache: 'no-store',
       });
       if (!res.ok) {
-        localStorage.removeItem('dc_irc_token');
-        currentToken = '';
-        setLockedUI('Access denied: invalid or revoked token.');
+        if (res.status === 401) {
+          localStorage.removeItem('dc_irc_token');
+          currentToken = '';
+          setLockedUI('Access denied: invalid or revoked token.');
+        } else {
+          // A cold start (502/503 from Render's proxy) is not an auth
+          // failure: keep the stored token and say the server is still up.
+          ircStatusText.textContent = '[connecting]';
+          if (!ircAuthForm.hidden) {
+            ircAuthError.textContent = 'Server is waking up - try again in a few seconds.';
+            ircAuthError.hidden = false;
+          }
+        }
         return false;
       }
 
@@ -699,6 +732,10 @@ function initIrcPanel() {
       return true;
     } catch {
       ircStatusText.textContent = '[offline]';
+      if (!ircAuthForm.hidden) {
+        ircAuthError.textContent = 'Cannot reach the server - it may still be waking up. Try again in a few seconds.';
+        ircAuthError.hidden = false;
+      }
       return false;
     }
   }
@@ -730,7 +767,7 @@ function initIrcPanel() {
     else ircDialog.setAttribute('open', '');
 
     if (currentToken) {
-      const ok = await syncIrc();
+      const ok = await syncIrc({ connecting: true });
       if (ok) startPolling();
     } else {
       setLockedUI();
@@ -766,17 +803,26 @@ function initIrcPanel() {
     }
   });
 
+  let connecting = false;
+
   ircAuthForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const val = ircTokenInput.value.trim();
-    if (!val) return;
+    if (!val || connecting) return;
+    connecting = true;
     currentToken = val;
     localStorage.setItem('dc_irc_token', currentToken);
     ircTokenInput.value = '';
-    const ok = await syncIrc();
-    if (ok) {
-      startPolling();
-      ircMsgInput.focus();
+    setConnecting(true);
+    try {
+      const ok = await syncIrc({ connecting: true });
+      if (ok) {
+        startPolling();
+        ircMsgInput.focus();
+      }
+    } finally {
+      setConnecting(false);
+      connecting = false;
     }
   });
 
@@ -792,6 +838,10 @@ function initIrcPanel() {
       return;
     }
     ircSendTokenBtn.disabled = true;
+    // Same cold start as [connect]: blink while the invite request is in
+    // flight so the click never looks dead.
+    ircSendTokenBtn.classList.add('is-connecting');
+    ircSendTokenBtn.setAttribute('aria-busy', 'true');
     try {
       const lang = i18n ? i18n.getLocale() : 'en';
       const res = await fetch(`${API_URL}/invite`, {
@@ -816,6 +866,8 @@ function initIrcPanel() {
       ircAuthError.hidden = false;
     } finally {
       ircSendTokenBtn.disabled = false;
+      ircSendTokenBtn.classList.remove('is-connecting');
+      ircSendTokenBtn.setAttribute('aria-busy', 'false');
     }
   });
 
