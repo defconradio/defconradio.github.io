@@ -17,7 +17,7 @@ ruleset — see [`docs/ruleset.json`](docs/ruleset.json).
 | Domain | Status | Repository evidence |
 |---|---|---|
 | **Domain 1: Prepare Agent Architecture and SDLC Processes** | ✅ Implemented | [Copilot instructions](.github/copilot-instructions.md), [PR template](.github/pull_request_template.md), [CI workflow](.github/workflows/accessibility.yml), [Ruleset](docs/ruleset.json), [Domain 1 guide](docs/GH-600-Domain-1-SDLC-Guide.md) |
-| **Domain 2: Implement Tool Use and Environment Interaction** | ✅ Implemented | [A11y reviewer agent](.github/agents/a11y-reviewer.agent.md), [New-page skill](.github/skills/new-page/SKILL.md), [axe gate script](scripts/a11y-check.mjs), [Domain 2 guide](docs/GH-600-Domain-2-SDLC-Guide.md) |
+| **Domain 2: Implement Tool Use and Environment Interaction** | ✅ Implemented | [A11y reviewer agent](.github/agents/a11y-reviewer.agent.md), [New-page skill](.github/skills/new-page/SKILL.md), [axe gate script](scripts/a11y-check.mjs), [Domain 2 guide](docs/GH-600-Domain-2-Tools-Environment-Guide.md) |
 | **Domain 3: Manage Memory, State, and Execution** | ✅ Implemented | [State instructions](.github/instructions/state-persistence.instructions.md), [Session recovery skill](.github/skills/session-state-recovery/SKILL.md), [Durable handoff workflow](.github/workflows/durable-state.yml), [Session state slice](scripts/session-state.mjs), [SDK examples](docs/examples/sdk-session-persistence.md), [Domain 3 guide](docs/GH-600-Domain-3-Memory-State-Guide.md), [Domain 3 plan](docs/plans/gh-600-domain-3-plan.md) |
 | **Domain 4: Evaluation, Error Analysis, and Tuning** | ⬜ Planned | Test evidence, scan artifacts, root-cause reports |
 | **Domain 5: Orchestrate Multi-Agent Coordination** | ⬜ Planned | Agent handoffs, conflict prevention |

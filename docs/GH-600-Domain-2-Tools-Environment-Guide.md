@@ -1,4 +1,4 @@
-# GH-600 Domain 2: Agent Tools, MCP & Environment Interaction Guide
+# GH-600 Domain 2: Tool Use & Environment Interaction Guide
 
 > **Target Profile:** `defconradio`  
 > **Standard:** GH-600: Developing in Agentic AI Systems — Domain 2 (Implement Tool Use and Environment Interaction)  
@@ -232,8 +232,8 @@ copilot -p "Audit dependencies in build.gradle.kts" \
 │   └── pull_request_template.md                # PR gate template [Domain 1]
 ├── docs/
 │   ├── plans/
-│   │   └── kmp-scaffold-domain2-plan.md        # Durable Domain 2 plan artifact
-│   └── protect-master-ruleset.json             # Branch ruleset schema [Domain 1]
+│   │   └── gh-600-domain-3-plan.md             # Durable plan artifact (Domain 3)
+│   └── ruleset.json                            # Branch ruleset schema [Domain 1]
 ├── .vscode/
 │   └── mcp.json                                # Local editor MCP configuration
 └── README.md                                   # Project documentation (domain status table)
