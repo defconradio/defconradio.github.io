@@ -600,6 +600,7 @@ function initIrcPanel() {
   const ircNewNickInput = document.getElementById('ircNewNickInput');
   const ircGeneratedToken = document.getElementById('ircGeneratedToken');
   const ircTokenList = document.getElementById('ircTokenList');
+  const ircUsersToggle = document.getElementById('ircUsersToggle');
   const ircLog = document.getElementById('ircLog');
   const ircSendForm = document.getElementById('ircSendForm');
   const ircUserPrompt = document.getElementById('ircUserPrompt');
@@ -618,6 +619,9 @@ function initIrcPanel() {
   // of the log on every rebuild, so the topic survives poll-driven innerHTML
   // refreshes. null while logged out or when the server has no topic.
   let motdLine = null;
+  // nick -> token for the connected-users panel (in-memory only; the DOM
+  // renders a masked form, see maskToken()).
+  let activeUserTokens = new Map();
 
   function escapeHtml(value) {
     return String(value)
@@ -626,6 +630,13 @@ function initIrcPanel() {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
+  }
+
+  // The revoke button must not carry the raw token: the rendered DOM is
+  // visible to anyone at the keyboard. Look the token up by nick instead.
+  function maskToken(tok) {
+    const s = String(tok);
+    return s.length <= 8 ? `${s.slice(0, 2)}…${s.slice(-2)}` : `${s.slice(0, 4)}…${s.slice(-4)}`;
   }
 
   function stopPolling() {
@@ -641,6 +652,11 @@ function initIrcPanel() {
     motdLine = null;
     ircRoom.hidden = true;
     ircAdminBar.hidden = true;
+    // collapse the users list again for the next session
+    ircTokenList.hidden = true;
+    ircUsersToggle.setAttribute('aria-expanded', 'false');
+    ircUsersToggle.textContent = '[+] 0 users';
+    activeUserTokens = new Map();
     ircWipeBtn.hidden = true;
     ircLogoutBtn.hidden = true;
     ircAuthForm.hidden = false;
@@ -718,18 +734,26 @@ function initIrcPanel() {
       ircAdminBar.hidden = !admin;
 
       if (admin && Array.isArray(data.activeUsers)) {
+        // Map nick -> token so the chip button can reference the token without
+        // rendering it (nicks are unique: login rejects duplicates).
+        activeUserTokens = new Map(data.activeUsers.map((u) => [u.nick, u.token]));
         ircTokenList.innerHTML = data.activeUsers
           .map(
             (u) =>
               `<span class="irc-token-chip">${escapeHtml(u.nick)} ` +
-              `<button type="button" class="irc-inline-btn irc-danger-btn" data-revoke="${escapeHtml(u.token)}" aria-label="Revoke token for ${escapeHtml(u.nick)}">[×]</button></span>`
+              `<button type="button" class="irc-inline-btn irc-danger-btn" data-revoke-nick="${escapeHtml(u.nick)}" title="${escapeHtml(maskToken(u.token))}" aria-label="Revoke token for ${escapeHtml(u.nick)}">[×]</button></span>`
           )
           .join('');
+        const n = data.activeUsers.length;
+        ircUsersToggle.textContent =
+          `${ircTokenList.hidden ? '[+]' : '[-]'} ${n} user${n === 1 ? '' : 's'}`;
       }
 
       const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
-      // Same shape as every other log entry: [hh:mm] <nick> text
-      const motdTime = motdLine.time ? `[${escapeHtml(motdLine.time)}] ` : '';
+      // Same shape as every other log entry: [hh:mm]<nick> text. motdLine is
+      // null when the room has no topic (gist unavailable or cleared): guard
+      // before touching .time, otherwise the whole render dies.
+      const motdTime = motdLine && motdLine.time ? `[${escapeHtml(motdLine.time)}]` : '';
       const motdHtml = motdLine
         ? `<div class="irc-motd">${motdTime}&lt;${escapeHtml(motdLine.nick)}&gt; [motd] ${escapeHtml(motdLine.text)}</div>`
         : '';
@@ -737,12 +761,13 @@ function initIrcPanel() {
         .map((m) => {
           const nickClass = m.isAdmin ? 'irc-msg-nick is-admin' : 'irc-msg-nick';
           const delBtn = admin
-            ? ` <button type="button" class="irc-inline-btn irc-danger-btn" data-del-msg="${escapeHtml(m.id)}" aria-label="Delete message from ${escapeHtml(m.nick)}">[×]</button>`
+            ? `<button type="button" class="irc-inline-btn irc-danger-btn" data-del-msg="${escapeHtml(m.id)}" aria-label="Delete message from ${escapeHtml(m.nick)}">[×]</button>`
             : '';
+          // Admin-only [×] leads the line, tight: [×][00:49]<nick> text
           return (
-            `<div><span class="irc-msg-time">[${escapeHtml(m.time)}]</span> ` +
+            `<div>${delBtn}<span class="irc-msg-time">[${escapeHtml(m.time)}]</span>` +
             `<span class="${nickClass}">&lt;${escapeHtml(m.nick.split('@')[0])}&gt;</span> ` +
-            `${escapeHtml(m.text)}${delBtn}</div>`
+            `${escapeHtml(m.text)}</div>`
           );
         })
         .join('');
@@ -956,10 +981,21 @@ function initIrcPanel() {
     }
   });
 
+  ircUsersToggle.addEventListener('click', () => {
+    const collapsed = ircTokenList.hidden;
+    ircTokenList.hidden = !collapsed;
+    ircUsersToggle.setAttribute('aria-expanded', String(collapsed));
+    const n = ircTokenList.querySelectorAll('.irc-token-chip').length;
+    ircUsersToggle.textContent =
+      `${collapsed ? '[-]' : '[+]'} ${n} user${n === 1 ? '' : 's'}`;
+  });
+
   ircTokenList.addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-revoke]');
+    const btn = e.target.closest('[data-revoke-nick]');
     if (!btn) return;
-    const tok = btn.getAttribute('data-revoke');
+    const nick = btn.getAttribute('data-revoke-nick');
+    const tok = activeUserTokens.get(nick);
+    if (!tok) return;
     await fetch(`${API_URL}/admin/tokens/${encodeURIComponent(tok)}`, {
       method: 'DELETE',
       headers: { 'x-token': currentToken },

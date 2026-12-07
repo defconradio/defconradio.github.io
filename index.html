@@ -173,7 +173,12 @@
             <button type="submit" class="terminal-link irc-inline-btn">[+token]</button>
             <span id="ircGeneratedToken" class="irc-token-output"></span>
           </form>
-          <div id="ircTokenList" class="irc-token-list"></div>
+          <!-- Connected users stay collapsed: with many users the list would
+               otherwise push the message log off screen. -->
+          <div class="irc-users-head">
+            <button type="button" id="ircUsersToggle" class="terminal-link irc-inline-btn" aria-expanded="false" aria-controls="ircTokenList">[+] 0 users</button>
+          </div>
+          <div id="ircTokenList" class="irc-token-list" hidden></div>
         </div>
 
         <!-- Scrollable IRC Message Feed -->
