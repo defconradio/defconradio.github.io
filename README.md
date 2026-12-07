@@ -1,7 +1,7 @@
 # DEFCON latam
 
 [![accessibility](https://github.com/defconradio/defconradio.github.io/actions/workflows/accessibility.yml/badge.svg?branch=master)](https://github.com/defconradio/defconradio.github.io/actions/workflows/accessibility.yml)
-[![GH-600 Domains](https://img.shields.io/badge/GH--600%20domains%201--2-%E2%9C%85%20implemented-brightgreen)](https://github.com/defconradio/defconradio.github.io/issues/5)
+[![GH-600 Domains](https://img.shields.io/badge/GH--600%20domains%201--3-%E2%9C%85%20implemented-brightgreen)](https://github.com/defconradio/defconradio.github.io/issues/5)
 
 Personal static site at **[defcon.lat](https://defcon.lat)** — the DEF CON Radio companion
 page with a live track ticker, a terminal-style "Now" dialog, and an animated
@@ -18,12 +18,12 @@ ruleset — see [`docs/ruleset.json`](docs/ruleset.json).
 |---|---|---|
 | **Domain 1: Prepare Agent Architecture and SDLC Processes** | ✅ Implemented | [Copilot instructions](.github/copilot-instructions.md), [PR template](.github/pull_request_template.md), [CI workflow](.github/workflows/accessibility.yml), [Ruleset](docs/ruleset.json), [Domain 1 guide](docs/GH-600-Domain-1-SDLC-Guide.md) |
 | **Domain 2: Implement Tool Use and Environment Interaction** | ✅ Implemented | [A11y reviewer agent](.github/agents/a11y-reviewer.agent.md), [New-page skill](.github/skills/new-page/SKILL.md), [axe gate script](scripts/a11y-check.mjs), [Domain 2 guide](docs/GH-600-Domain-2-SDLC-Guide.md) |
-| **Domain 3: Manage Memory, State, and Execution** | ⬜ Planned | Session state, resume/continue behavior, durable handoff artifacts |
+| **Domain 3: Manage Memory, State, and Execution** | ✅ Implemented | [State instructions](.github/instructions/state-persistence.instructions.md), [Session recovery skill](.github/skills/session-state-recovery/SKILL.md), [Durable handoff workflow](.github/workflows/durable-state.yml), [Session state slice](scripts/session-state.mjs), [SDK examples](docs/examples/sdk-session-persistence.md), [Domain 3 guide](docs/GH-600-Domain-3-Memory-State-Guide.md), [Domain 3 plan](docs/plans/gh-600-domain-3-plan.md) |
 | **Domain 4: Evaluation, Error Analysis, and Tuning** | ⬜ Planned | Test evidence, scan artifacts, root-cause reports |
 | **Domain 5: Orchestrate Multi-Agent Coordination** | ⬜ Planned | Agent handoffs, conflict prevention |
 | **Domain 6: Implement Guardrails and Accountability** | 🟡 Partial | [Branch ruleset](docs/ruleset.json) (1 approval, strict status checks, no bypass) — hooks and audit logs pending |
 
-### Domain 1–2 Todo / Roadmap
+### Domain 1–3 Todo / Roadmap
 
 - [x] Repository-wide Copilot instructions
 - [x] Pull request template with risk notes and validation evidence
@@ -31,7 +31,7 @@ ruleset — see [`docs/ruleset.json`](docs/ruleset.json).
 - [x] Domain 1 & 2 guides in `docs/`
 - [x] Custom a11y reviewer agent (read-only)
 - [x] Reusable new-page skill with the accessibility baseline
-- [ ] Add memory/session handoff conventions (Domain 3)
+- [x] Memory/session handoff conventions, durable-state workflow, and resume/drift domain slice (Domain 3)
 - [ ] Add evaluation artifacts and root-cause run reports (Domain 4)
 - [ ] Add multi-agent orchestration examples (Domain 5)
 - [ ] Add repository hooks and audit logging (Domain 6)
@@ -39,9 +39,10 @@ ruleset — see [`docs/ruleset.json`](docs/ruleset.json).
 ## Local development
 
 ```bash
-python3 serve.py              # http://localhost:8888/ (no caching)
-node --check script.js        # JS syntax
-node scripts/a11y-check.mjs   # the gate CI runs (site must be served)
+python3 serve.py                             # http://localhost:8888/ (no caching)
+node --check script.js                       # JS syntax
+node scripts/a11y-check.mjs                  # the gate CI runs (site must be served)
+node --test scripts/session-state.test.mjs   # GH-600 Domain 3 state/drift slice
 ```
 
 ## Adding content

@@ -1,3 +1,6 @@
+> **Superseded:** shipped as commit `bd6209a` (merged via PR). Kept as the durable
+> record of that task; Domain 3 has its own plan in `gh-600-domain-3-plan.md`.
+
 # Plan: GH-600 Domains 1–2 + accessibility badge (issue #5)
 
 ## Goal
