@@ -81,6 +81,7 @@ const browser = await launch({
 });
 
 let failed = 0;
+const summary = [];
 for (const route of ROUTES) {
   const page = await browser.newPage();
   const errors = [];
@@ -94,20 +95,55 @@ for (const route of ROUTES) {
     }), TAGS);
     const viol = results.violations;
     if (!viol.length && !errors.length) {
+      summary.push({ route: route.path, ok: true, details: [] });
       console.log(`  PASS  ${route.url}`);
     } else {
       failed++;
+      const details = [
+        ...viol.map(v => `[${v.impact}] ${v.id}: ${v.help}`),
+        ...errors.map(e => `pageerror: ${e}`),
+      ];
+      summary.push({ route: route.path, ok: false, details });
       console.log(`  FAIL  ${route.url}`);
-      for (const v of viol) console.log(`      [${v.impact}] ${v.id}: ${v.help}`);
-      for (const e of errors) console.log(`      pageerror: ${e}`);
+      for (const d of details) console.log(`      ${d}`);
     }
     await page.close();
   } catch (err) {
     failed++;
+    summary.push({ route: route.path, ok: false, details: [err.message] });
     console.log(`  ERROR ${route.url} — ${err.message}`);
     try { await page.close(); } catch {}
   }
 }
 
 await browser.close();
+
+// GH-600 Domain 3: leave a durable, auditable verdict behind. Only written when
+// the runner provides $GITHUB_STEP_SUMMARY, so local runs are byte-identical to
+// before. The required check context stays "axe-core" either way.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const lines = [
+    '### axe-core accessibility gate',
+    '',
+    `Tags: \`${TAGS.join(', ')}\``,
+    '',
+    '| Page | Result |',
+    '|---|---|',
+    ...summary.map(r => `| \`${r.route}\` | ${r.ok ? '✅ PASS' : '❌ FAIL'} |`),
+    '',
+  ];
+  const bad = summary.filter(r => !r.ok);
+  if (bad.length) {
+    lines.push('Details:', '', '```');
+    for (const r of bad) for (const d of r.details) lines.push(`${r.route}: ${d}`);
+    lines.push('```');
+  }
+  lines.push(
+    failed ? '**Result: FAILED** — merge blocked.' : '**Result: 0 violations.**',
+    ''
+  );
+  const { appendFileSync } = await import('node:fs');
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
+}
+
 process.exit(failed ? 1 : 0);
