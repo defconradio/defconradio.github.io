@@ -702,7 +702,7 @@ function initIrcPanel() {
 
       const data = await res.json();
       motdLine = data.motd && typeof data.motd.text === 'string' && data.motd.text
-        ? data.motd
+        ? { nick: String(data.motd.nick || 'gobot'), time: String(data.motd.time || ''), text: data.motd.text }
         : null;
       ircAuthForm.hidden = true;
       ircAuthError.hidden = true;
@@ -728,8 +728,10 @@ function initIrcPanel() {
       }
 
       const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
+      // Same shape as every other log entry: [hh:mm] <nick> text
+      const motdTime = motdLine.time ? `[${escapeHtml(motdLine.time)}] ` : '';
       const motdHtml = motdLine
-        ? `<div class="irc-motd">&lt;${escapeHtml(motdLine.nick)}&gt; [motd] ${escapeHtml(motdLine.text)}</div>`
+        ? `<div class="irc-motd">${motdTime}&lt;${escapeHtml(motdLine.nick)}&gt; [motd] ${escapeHtml(motdLine.text)}</div>`
         : '';
       ircLog.innerHTML = motdHtml + (data.messages || [])
         .map((m) => {
