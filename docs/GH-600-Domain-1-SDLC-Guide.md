@@ -3,8 +3,11 @@
 > **Target Profile:** `defconradio`  
 > **Standard:** GH-600: Developing in Agentic AI Systems — Domain 1 (Prepare Agent Architecture and SDLC Processes)  
 > **Applicable Repositories:**  
+> - `defconradio/defconradio.github.io` (this repo — static JS site, no build step)
 > - `defconradio/bip-frost-dkg` (Python 3.12 Normative Cryptographic Reference)
 > - `defconradio/KMP-scaffold` (Kotlin Multiplatform Clean Architecture / MVVM)
+> - `defconradio/apagar-org` (Kotlin Multiplatform Clean Architecture / MVVM)
+> **Reference:** [GH-600 Public Study Guide §2](https://gist.github.com/defconradio/e4941d7577cbd1e2a1b0ccf346515f74#2-domain-1-prepare-agent-architecture-and-sdlc-processes)
 
 ---
 
@@ -93,9 +96,9 @@ When bootstrapping Domain 1 in any repository, establish this uniform layout:
 ├── docs/
 │   ├── plans/
 │   │   └── <task>-plan.md                      # Durable reviewable intent before edits
-│   └── protect-master-ruleset.json             # Branch ruleset policy schema
-├── SDLC.scp                                    # Architecture & SDLC map
-└── README.md                                   # Project documentation
+│   ├── GH-600-Domain-<n>-<topic>-Guide.md      # Per-domain reference guide
+│   └── ruleset.json                            # Branch ruleset policy schema
+└── README.md                                   # Project documentation (domain status table)
 ```
 
 ---
@@ -125,15 +128,30 @@ When bootstrapping Domain 1 in any repository, establish this uniform layout:
   - Enforces pure Kotlin domain use-cases and immutable `StateFlow<UiState>` in ViewModels.
 * **Status Check Gate:** `build`.
 
+### C. This repository (`defconradio.github.io`) — the static site, a11y gate
+
+* **Repository Instructions (`.github/copilot-instructions.md`):**
+  - Accessibility is a hard requirement: every visible change is scanned with axe-core
+    (WCAG 2.1 A + AA + best-practice) before it is done.
+  - Forbids overriding focus styles, dropping `<title>`/`<h1>`, and shipping animations
+    that ignore `prefers-reduced-motion`.
+* **Path Instructions:** `state-persistence.instructions.md` (Domain 3 era), scoped with `applyTo`.
+* **PR template (`.github/pull_request_template.md`):** requires Risk Notes and Validation
+  Evidence on every PR.
+* **CI (`.github/workflows/accessibility.yml`):** runs `node scripts/a11y-check.mjs` against
+  `index.html` and `walk/walk.html` on a local `python3 serve.py`.
+* **Status Check Gate:** `axe-core` — enforced by `docs/ruleset.json`.
+  (`build` / `build-and-test-wasm` are KMP gates; this site has no compile step.)
+
 ---
 
-## 5. GitHub Ruleset Schema (`docs/protect-master-ruleset.json`)
+## 5. GitHub Ruleset Schema (`docs/ruleset.json`)
 
 Deploy this ruleset to GitHub to enforce Domain 1 branch protection:
 
 ```json
 {
-  "name": "Protect master from unreviewed agent merges",
+  "name": "Accessibility gate (axe-core)",
   "target": "branch",
   "enforcement": "active",
   "conditions": {
@@ -167,7 +185,7 @@ Deploy this ruleset to GitHub to enforce Domain 1 branch protection:
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {
-            "context": "build"
+            "context": "axe-core"
           }
         ]
       }
@@ -203,11 +221,12 @@ Copy and paste the `.github/pull_request_template.md` content into the PR descri
 ### Step 4: Configure GitHub Ruleset
 1. Open `https://github.com/defconradio/<repo>/settings/rules`
 2. Click **New ruleset** $\rightarrow$ **New branch ruleset**.
-3. Name: `Protect master from unreviewed agent merges`.
+3. Name: `Accessibility gate (axe-core)`.
 4. Enforcement: **Active**. Target: **Default branch** (`refs/heads/master`).
 5. Check:
    - Restrict deletions
    - Block force pushes
    - Require a pull request before merging (1 review, dismiss stale approvals, require last push approval)
-   - Require status checks to pass (`build` or `validate-chilldkg`)
+   - Require status checks to pass (`axe-core` here;
+     `build` for KMP-scaffold/apagar-org, `validate-chilldkg` for `bip-frost-dkg`)
 6. Save changes.
