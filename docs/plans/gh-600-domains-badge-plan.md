@@ -19,7 +19,7 @@ Give this repository the same GH-600 Domain 1/2 evidence structure as
 
 ## Scope
 Files to touch: `README.md`, `.github/workflows/accessibility.yml`,
-`.github/pull_request_template.md`, `.github/prompts/new-page.prompt.md`,
+`.github/pull_request_template.md`, `.github/skills/new-page/SKILL.md`,
 `.github/agents/a11y-reviewer.agent.md`, `docs/GH-600-Domain-*.md`,
 `docs/plans/` (this file).
 Forbidden: `index.html`, `walk/*`, `style.css`, `script.js` — no site-visible

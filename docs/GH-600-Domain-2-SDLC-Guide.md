@@ -3,6 +3,7 @@
 > **Target Profile:** `defconradio`  
 > **Standard:** GH-600: Developing in Agentic AI Systems — Domain 2 (Implement Tool Use and Environment Interaction)  
 > **Applicable Repositories:**  
+> - `defconradio/defconradio.github.io` (this repo — static site, JavaScript)
 > - `defconradio/KMP-scaffold` (Kotlin Multiplatform Clean Architecture / MVVM)  
 > - `defconradio/apagar-org` (Production Kotlin Multiplatform Organization Scaffold)  
 > - `defconradio/bip-frost-dkg` (Python 3.12 Normative Cryptographic Reference)  
@@ -14,7 +15,7 @@
 Domain 2 assesses how autonomous agents interact with repositories, environments, external data sources, and command-line execution:
 - **Custom Agent Specialization:** Split agent roles into least-privilege profiles instead of relying on one generic, all-powerful agent.
 - **Environment Determinism:** Cloud agents (`/delegate`, `&`) execute in ephemeral Linux VMs without local caches. Toolchains (JDK 21, Python 3.12, Gradle wrapper, Android SDK) must be warmed deterministically.
-- **Durable Skills & Prompts:** Standardize recurring diagnostic routines (Gradle resolution, stacktrace tracing) and scaffolding into versioned, testable repo assets.
+- **Durable Skills:** Standardize recurring diagnostic routines (Gradle resolution, stacktrace tracing) and scaffolding into versioned, testable repo assets.
 - **Secure Model Context Protocol (MCP):** Connect external systems (GitHub, issue trackers) using least-privilege tool exposure and `COPILOT_MCP_` credential hygiene.
 
 ---
@@ -117,7 +118,7 @@ jobs:
 
 ---
 
-## 5. Skills & Reusable Prompts
+## 5. Reusable Skills
 
 ### A. Troubleshooting Skill (`.github/skills/kmp-gradle-debugging/SKILL.md`)
 ```markdown
@@ -130,19 +131,35 @@ description: Diagnoses Kotlin Multiplatform compilation, dependency, and expect/
 3. Verify every `expect` declaration in `commonMain` has matching `actual` implementations in `androidMain`, `jvmMain`, and `wasmJsMain`.
 ```
 
-### B. UseCase Prompt Template (`.github/prompts/new-usecase.prompt.md`)
+### B. Use-Case Scaffolding Skill (`.github/skills/new-usecase/SKILL.md`)
 ```markdown
 ---
 name: new-usecase
 description: Scaffolds a new clean architecture UseCase in domain/, binds it in Koin di/, and adds unit tests.
 ---
 Create a new UseCase for the specified feature:
-1. Define a pure Kotlin interface/class under `shared/src/commonMain/kotlin/com/example/shared/domain/usecase/`.
+1. Define a pure Kotlin interface/class under `shared/src/commonMain/kotlin/org/apagar/shared/domain/usecase/`.
 2. Avoid any framework, Android, Ktor, or UI imports in the domain layer.
-3. Register the UseCase factory/single in `shared/src/commonMain/kotlin/com/example/shared/di/AppModule.kt`.
+3. Register the UseCase factory/single in `shared/src/commonMain/kotlin/org/apagar/shared/di/AppModule.kt`.
 4. Add unit test coverage in `shared/src/commonTest/` or `shared/src/jvmTest/`.
 5. Run `./gradlew :shared:jvmTest` to verify.
 ```
+> Skills are auto-loaded and work on every surface (app, CLI, cloud agent, code
+> review, IDEs). Prompt files still exist but are IDE-only and manually invoked.
+
+### C. New-Page Skill (this repository — `.github/skills/new-page/SKILL.md`)
+```markdown
+---
+name: new-page
+description: Scaffolds a new user-facing HTML page for defcon.lat with the mandatory axe-core accessibility baseline.
+disable-model-invocation: true
+---
+```
+Scaffolds a page with the mandatory head elements, one `<h1>`, skip link,
+accessible names on every control, `aria-live` for auto-updating content,
+`prefers-reduced-motion` support — then registers the page in
+`scripts/a11y-check.mjs`'s URL list and runs
+`node scripts/a11y-check.mjs` as the gate (0 violations required).
 
 ---
 
@@ -206,10 +223,10 @@ copilot -p "Audit dependencies in build.gradle.kts" \
 │   │   ├── ci.yml                              # Concurrency-controlled CI status gate [Domain 1]
 │   │   └── copilot-setup-steps.yml             # Cloud-agent environment setup [Domain 2]
 │   ├── skills/
-│   │   └── kmp-gradle-debugging/
-│   │       └── SKILL.md                        # Reusable diagnostic skill [Domain 2]
-│   ├── prompts/
-│   │   └── new-usecase.prompt.md               # Reusable UseCase scaffolding prompt [Domain 2]
+│   │   ├── kmp-gradle-debugging/
+│   │   │   └── SKILL.md                        # Reusable diagnostic skill [Domain 2]
+│   │   └── new-usecase/
+│   │       └── SKILL.md                        # Use-case scaffolding skill [Domain 2]
 │   ├── mcp.json                                # Repo MCP configuration [Domain 2]
 │   ├── copilot-instructions.md                 # Universal repo guardrails [Domain 1]
 │   └── pull_request_template.md                # PR gate template [Domain 1]
@@ -219,8 +236,7 @@ copilot -p "Audit dependencies in build.gradle.kts" \
 │   └── protect-master-ruleset.json             # Branch ruleset schema [Domain 1]
 ├── .vscode/
 │   └── mcp.json                                # Local editor MCP configuration
-├── domain2_scaffold_kmp_steps.scp              # Executable verification and push guide
-└── SDLC.scp                                    # Updated repo architecture map
+└── README.md                                   # Project documentation (domain status table)
 ```
 
 ---
