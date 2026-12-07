@@ -614,6 +614,10 @@ function initIrcPanel() {
   // are kept here and re-appended - otherwise a send error would appear and
   // vanish before anyone could read it.
   let systemLines = [];
+  // Room MOTD from the API (motd in GET /messages): rendered as the first line
+  // of the log on every rebuild, so the topic survives poll-driven innerHTML
+  // refreshes. null while logged out or when the server has no topic.
+  let motdLine = null;
 
   function escapeHtml(value) {
     return String(value)
@@ -634,6 +638,7 @@ function initIrcPanel() {
   function setLockedUI(errorMsg = '') {
     stopPolling();
     systemLines = []; // a new session must not inherit the last one's errors
+    motdLine = null;
     ircRoom.hidden = true;
     ircAdminBar.hidden = true;
     ircWipeBtn.hidden = true;
@@ -696,6 +701,9 @@ function initIrcPanel() {
       }
 
       const data = await res.json();
+      motdLine = data.motd && typeof data.motd.text === 'string' && data.motd.text
+        ? data.motd
+        : null;
       ircAuthForm.hidden = true;
       ircAuthError.hidden = true;
       ircRoom.hidden = false;
@@ -720,7 +728,10 @@ function initIrcPanel() {
       }
 
       const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
-      ircLog.innerHTML = (data.messages || [])
+      const motdHtml = motdLine
+        ? `<div class="irc-motd">&lt;${escapeHtml(motdLine.nick)}&gt; [motd] ${escapeHtml(motdLine.text)}</div>`
+        : '';
+      ircLog.innerHTML = motdHtml + (data.messages || [])
         .map((m) => {
           const nickClass = m.isAdmin ? 'irc-msg-nick is-admin' : 'irc-msg-nick';
           const delBtn = admin

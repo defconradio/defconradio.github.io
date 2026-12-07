@@ -129,8 +129,10 @@
         Interactive Ubuntu terminal chat client connected to #defcon.lat via token authentication.
       </p>
 
+      <!-- One line only: status left, actions right. The topic moved to the
+           MOTD line at the top of the log so the chat body gets the space. -->
       <div class="terminal-nav irc-toolbar">
-        <span>channel: #defcon · topic: be nice, do not spam · <span id="ircStatusText">[locked]</span></span>
+        <span id="ircStatusText">[locked]</span>
         <span class="irc-toolbar-actions">
           <button type="button" class="terminal-link irc-inline-btn" id="ircWipeBtn" hidden>[wipe-chat]</button>
           <button type="button" class="terminal-link irc-inline-btn" id="ircLogoutBtn" hidden>[exit]</button>
