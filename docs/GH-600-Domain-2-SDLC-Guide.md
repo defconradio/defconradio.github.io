@@ -144,8 +144,8 @@ Create a new UseCase for the specified feature:
 4. Add unit test coverage in `shared/src/commonTest/` or `shared/src/jvmTest/`.
 5. Run `./gradlew :shared:jvmTest` to verify.
 ```
-> Skills replaced the retired `*.prompt.md` format: agents discover and invoke
-> skills automatically, while prompts required a manual slash command.
+> Skills are auto-loaded and work on every surface (app, CLI, cloud agent, code
+> review, IDEs). Prompt files still exist but are IDE-only and manually invoked.
 
 ### C. New-Page Skill (this repository — `.github/skills/new-page/SKILL.md`)
 ```markdown
