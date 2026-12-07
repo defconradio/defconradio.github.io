@@ -609,6 +609,15 @@ function initIrcPanel() {
 
   let currentToken = localStorage.getItem('dc_irc_token') || '';
   let pollTimer = null;
+  // Client-side-only status lines (e.g. "slow down"); never stored server-side.
+  // syncIrc() rebuilds the whole log with innerHTML right after a send, so they
+  // are kept here and re-appended - otherwise a send error would appear and
+  // vanish before anyone could read it.
+  let systemLines = [];
+  // Room MOTD from the API (motd in GET /messages): rendered as the first line
+  // of the log on every rebuild, so the topic survives poll-driven innerHTML
+  // refreshes. null while logged out or when the server has no topic.
+  let motdLine = null;
 
   function escapeHtml(value) {
     return String(value)
@@ -628,6 +637,8 @@ function initIrcPanel() {
 
   function setLockedUI(errorMsg = '') {
     stopPolling();
+    systemLines = []; // a new session must not inherit the last one's errors
+    motdLine = null;
     ircRoom.hidden = true;
     ircAdminBar.hidden = true;
     ircWipeBtn.hidden = true;
@@ -690,6 +701,9 @@ function initIrcPanel() {
       }
 
       const data = await res.json();
+      motdLine = data.motd && typeof data.motd.text === 'string' && data.motd.text
+        ? data.motd
+        : null;
       ircAuthForm.hidden = true;
       ircAuthError.hidden = true;
       ircRoom.hidden = false;
@@ -714,7 +728,10 @@ function initIrcPanel() {
       }
 
       const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
-      ircLog.innerHTML = (data.messages || [])
+      const motdHtml = motdLine
+        ? `<div class="irc-motd">&lt;${escapeHtml(motdLine.nick)}&gt; [motd] ${escapeHtml(motdLine.text)}</div>`
+        : '';
+      ircLog.innerHTML = motdHtml + (data.messages || [])
         .map((m) => {
           const nickClass = m.isAdmin ? 'irc-msg-nick is-admin' : 'irc-msg-nick';
           const delBtn = admin
@@ -729,6 +746,7 @@ function initIrcPanel() {
         .join('');
 
       if (wasAtBottom) ircLog.scrollTop = ircLog.scrollHeight;
+      renderSystemLines();
       return true;
     } catch {
       ircStatusText.textContent = '[offline]';
@@ -878,13 +896,20 @@ function initIrcPanel() {
     ircTokenInput.focus();
   });
 
-  // Client-side-only status line (e.g. "slow down"); it is never stored server-side.
+  function renderSystemLines() {
+    for (const text of systemLines) {
+      const line = document.createElement('div');
+      line.className = 'irc-system-line';
+      line.setAttribute('role', 'status');
+      line.textContent = '! ' + text;
+      ircLog.appendChild(line);
+    }
+  }
+
   function appendSystemLine(text) {
-    const line = document.createElement('div');
-    line.className = 'irc-system-line';
-    line.setAttribute('role', 'status');
-    line.textContent = '! ' + text;
-    ircLog.appendChild(line);
+    systemLines.push(text);
+    if (systemLines.length > 3) systemLines.shift();
+    renderSystemLines();
     ircLog.scrollTop = ircLog.scrollHeight;
   }
 
@@ -899,12 +924,12 @@ function initIrcPanel() {
         headers: { 'Content-Type': 'application/json', 'x-token': currentToken },
         body: JSON.stringify({ text }),
       });
-      if (res.status === 429) {
+      if (res.ok) {
+        systemLines = []; // a message that landed clears the stale errors
+      } else {
         const data = await res.json().catch(() => ({}));
-        appendSystemLine(data.error || 'Slow down - too many messages.');
-      } else if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        appendSystemLine(data.error || 'Message could not be sent.');
+        const fallback = res.status === 429 ? 'Slow down - too many messages.' : 'Message could not be sent.';
+        appendSystemLine(data.error || fallback);
       }
     } catch (err) {
       console.error('send failed:', err);
