@@ -1012,6 +1012,12 @@ dialog#ircDialog:not([open]) {
   gap: 8px;
 }
 
+/* The toggle must be able to hide the list: the flex display above would
+   otherwise beat the UA [hidden] rule. */
+.irc-token-list[hidden] {
+  display: none;
+}
+
 .irc-token-chip {
   display: inline-flex;
   align-items: center;
