@@ -1,0 +1,35 @@
+name: Evaluation Gate
+
+# GH-600 Domain 4 evaluation workflow for this static GH Pages site.
+# Runs JS syntax checks and the zero-dependency node:test domain slices,
+# publishing durable evidence to the job summary and the `evaluation-report`
+# artifact (failing loudly if the artifact is missing).
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    uses: ./.github/workflows/quality-gate.yml
+    with:
+      apagar_lint: >-
+        node --check script.js &&
+        node --check i18n.js &&
+        node --check scripts/a11y-check.mjs &&
+        node --check scripts/session-state.mjs &&
+        node --check scripts/evaluation.mjs
+      apagar_scan: node --test scripts/session-state.test.mjs scripts/evaluation.test.mjs
+      apagar_fail_on_error: true
+      apagar_setup_node: true
+      apagar_comment: false

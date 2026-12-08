@@ -1,0 +1,21 @@
+# GH-600 Domain 4 "dependency review" signal.
+# This static site has no package.json or build manifest; GitHub Actions
+# workflows are the only dependency surface to review on a schedule.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
