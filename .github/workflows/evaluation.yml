@@ -13,8 +13,15 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# A called (reusable) workflow may only *downgrade* the permissions of its
+# caller, and unspecified scopes are `none`. quality-gate.yml requests
+# `pull-requests: write` for its optional PR-comment signal, so the caller must
+# grant it too — otherwise GitHub rejects the whole run at startup
+# ("startup_failure") and the required `quality-gate / quality-gate` check is
+# never reported. `contents: read` stays the floor for everything else.
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
