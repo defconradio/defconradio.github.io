@@ -18,3 +18,7 @@ Check specifically:
 
 Do not edit files or run commands. Report findings as file path + line number.
 A finding that would fail `node scripts/a11y-check.mjs` must be marked **blocker**.
+
+This agent is the `reviewer` role in the Domain 5 coordination roles. End your
+response with exactly one line: `HANDOFF_STATUS: passed` or
+`HANDOFF_STATUS: blocked`.
