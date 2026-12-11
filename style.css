@@ -155,6 +155,7 @@ html, body {
 }
 
 .radio-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -170,7 +171,7 @@ html, body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   user-select: none;
   height: 31px;
   min-height: 31px;
@@ -184,26 +185,29 @@ html, body {
   color: #ffffff;
 }
 
-/* Blink when inactive to attract user clicks */
-.radio-btn:not(.playing) {
+/* Blink when inactive via a compositor-only opacity layer (avoids per-frame box-shadow repaints) */
+.radio-btn:not(.playing)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
   animation: radio-blink 1.8s infinite ease-in-out;
 }
 
-.radio-btn:not(.playing):hover {
+.radio-btn:not(.playing):hover::before {
   animation: none;
+  opacity: 0;
 }
 
 @keyframes radio-blink {
-  0%, 100% {
-    border-color: var(--color-border);
-    background-color: rgba(0, 0, 0, 0.45);
-    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
-  }
-  50% {
-    border-color: rgba(255, 255, 255, 0.85);
-    background-color: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
-  }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 .radio-status-dot {
@@ -215,18 +219,15 @@ html, body {
 }
 
 .radio-btn:not(.playing) .radio-status-dot {
+  background-color: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+  will-change: opacity, transform;
   animation: dot-blink 1.8s infinite ease-in-out;
 }
 
 @keyframes dot-blink {
-  0%, 100% {
-    background-color: #888888;
-    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
-  }
-  50% {
-    background-color: #ffffff;
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
-  }
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 .radio-btn.playing .radio-status-dot {
@@ -270,44 +271,73 @@ html, body {
   display: none;
 }
 
-/* Sea parallax animation */
+/* Sea parallax animation (compositor-only translate3d + static vignette layer) */
 #sea {
   width: 100%;
   height: 142px;
   overflow: hidden;
-  background: url('assets/mar.png') repeat-x;
-  background-size: 550px 142px;
-  background-position: 0 0;
-  animation: movebg 6s linear infinite;
   position: relative;
   top: 145px;
-  box-shadow: 10px 10px 45px rgba(0, 0, 0, 0.85) inset;
   z-index: 1;
+  isolation: isolate;
+  contain: layout paint;
 }
 
-/* Bernard Bernoulli animation */
+#sea::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + 550px);
+  height: 100%;
+  background: url('assets/mar.png') repeat-x 0 0 / 550px 142px;
+  will-change: transform;
+  animation: movebg 6s linear infinite;
+}
+
+#sea::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 10px 10px 45px rgba(0, 0, 0, 0.85) inset;
+  pointer-events: none;
+}
+
+/* Bernard Bernoulli animation (compositor-only stepped translate3d over 6x112px sprite) */
 #bern {
   width: 112px;
   height: 156px;
   margin: 0;
-  background: url('assets/bern.png') repeat-x;
-  animation: walk 0.8s steps(6) infinite;
+  overflow: hidden;
   position: absolute;
   bottom: 34px;
   left: calc(50% - 56px + 20px);
   z-index: 3;
+  contain: strict;
+}
+
+#bern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 672px;
+  height: 156px;
+  background: url('assets/bern.png') no-repeat 0 0;
+  will-change: transform;
+  animation: walk 0.8s steps(6) infinite;
 }
 
 /* Walk animation */
 @keyframes walk {
-  0% { background-position: 0; }
-  100% { background-position: -672px; }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-672px, 0, 0); }
 }
 
-/* Parallax movement for sky and sea */
+/* Parallax movement for sea */
 @keyframes movebg {
-  0% { background-position: 550px; }
-  100% { background-position: 0; }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-550px, 0, 0); }
 }
 
 /* ==========================================================================
@@ -354,7 +384,7 @@ html, body {
   font-size: var(--ui-font-size);
   letter-spacing: 0.05em;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   user-select: none;
   box-sizing: border-box;
 }
@@ -417,34 +447,20 @@ html, body {
   font-weight: 500;
   letter-spacing: 0.05em;
   display: inline-block;
-  --hts-base: rgba(240, 238, 230, 0.65);
-  --hts-hi: #ffffff;
-  background-image:
-    linear-gradient(90deg, transparent 40%, var(--hts-hi) 50%, transparent 60%),
-    linear-gradient(var(--hts-base), var(--hts-base));
-  background-size: 250% 100%, auto;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: hero-text-shimmer 4.5s linear infinite;
+  color: #f0eee6;
+  -webkit-text-fill-color: #f0eee6;
+  animation: hero-text-shimmer 4.5s ease-in-out infinite;
 }
 
 .talk-btn:hover .talk-label {
-  --hts-base: rgba(255, 255, 255, 0.88);
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  opacity: 1;
 }
 
 @keyframes hero-text-shimmer {
-  0% {
-    background-position: 105% center, 0 0;
-  }
-  45% {
-    background-position: -5% center, 0 0;
-  }
-  100% {
-    background-position: -5% center, 0 0;
-  }
+  0%, 100% { opacity: 0.72; }
+  45% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -589,9 +605,12 @@ html, body {
     background-image: none;
     -webkit-text-fill-color: #f0eee6;
     color: #f0eee6;
+    animation: none;
+    opacity: 1;
   }
 
   .talk-label::after {
+    animation: none;
     display: none;
   }
 }
@@ -1062,12 +1081,25 @@ dialog#ircDialog:not([open]) {
   color: #e95420;
 }
 
+/* Pause looping animations while the page is in a background tab */
+html.is-hidden *,
+html.is-hidden *::before,
+html.is-hidden *::after {
+  animation-play-state: paused !important;
+}
+
 /* Respect the operating system "reduce motion" setting */
 @media (prefers-reduced-motion: reduce) {
   #sea,
+  #sea::before,
   #bern,
+  #bern::before,
   .radio-btn:not(.playing),
+  .radio-btn:not(.playing)::before,
   .radio-btn:not(.playing) .radio-status-dot,
+  .radio-btn.playing .radio-status-dot,
+  .talk-label,
+  .talk-label::after,
   .terminal-cursor,
   .irc-inline-btn.is-connecting {
     animation: none;

@@ -99,31 +99,40 @@ function t(key, vars) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  // Run viewport motion/visibility and gesture guards immediately without blocking on i18n.
+  initReducedMotion();
+  initMobileFullscreen();
   await i18nReady;
   initRadioPlayer();
-  initMobileFullscreen();
-  initReducedMotion();
+  initNowPanel();
+  initIrcPanel();
 });
 
 /**
- * Pause the decorative looping background video for visitors who ask their
- * operating system to reduce motion.
+ * Pause the decorative looping background video and CSS animations when the
+ * visitor prefers reduced motion, enables Save-Data, or switches to another tab.
  */
 function initReducedMotion() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
   const video = document.querySelector('.free-area-video video');
-  if (!video) return;
 
   function apply() {
-    if (reduceMotion.matches) {
+    const hidden = document.hidden;
+    document.documentElement.classList.toggle('is-hidden', hidden);
+    if (!video) return;
+    if (reduceMotion.matches || saveData || hidden) {
       video.pause();
-      video.removeAttribute('autoplay');
+      if (reduceMotion.matches || saveData) {
+        video.removeAttribute('autoplay');
+      }
     } else if (video.paused) {
       video.play().catch(() => {});
     }
   }
 
   apply();
+  document.addEventListener('visibilitychange', apply);
   if (typeof reduceMotion.addEventListener === 'function') {
     reduceMotion.addEventListener('change', apply);
   }
@@ -153,8 +162,11 @@ function initRadioPlayer() {
   const STREAM_URL = 'https://ice6.somafm.com/defcon-128-mp3';
   const TRACK_METADATA_URL = 'https://somafm.com/songs/defcon.json';
   let pollTimer = null;
+  let isFetchingTrack = false;
 
   async function fetchTrackInfo() {
+    if (isFetchingTrack) return;
+    isFetchingTrack = true;
     try {
       const res = await fetch(TRACK_METADATA_URL, { cache: 'no-store' });
       if (!res.ok) return;
@@ -180,14 +192,22 @@ function initRadioPlayer() {
       }
     } catch (err) {
       console.warn('Could not fetch track metadata:', err);
+    } finally {
+      isFetchingTrack = false;
     }
   }
 
   function startTrackPolling() {
-    fetchTrackInfo();
+    if (!document.hidden) fetchTrackInfo();
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(fetchTrackInfo, 15000);
+    pollTimer = setInterval(() => {
+      if (!document.hidden && isPlayingState) fetchTrackInfo();
+    }, 15000);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isPlayingState) fetchTrackInfo();
+  });
 
   function stopTrackPolling() {
     if (pollTimer) {
@@ -292,7 +312,7 @@ function initMobileFullscreen() {
     }
   }
 
-  document.addEventListener('pointerdown', enterFullscreen, { once: true });
+  document.addEventListener('pointerdown', enterFullscreen, { once: true, passive: true });
 
   window.addEventListener('orientationchange', async () => {
     if (!document.fullscreenElement || !screen.orientation?.lock) return;
@@ -306,12 +326,6 @@ function initMobileFullscreen() {
     }
   });
 }
-
-document.addEventListener('DOMContentLoaded', async () => {
-  await i18nReady;
-  initNowPanel();
-  initIrcPanel();
-});
 
 function initNowPanel() {
   const nowBtn = document.getElementById('nowBtn');
@@ -391,11 +405,17 @@ function initNowPanel() {
   // Each load gets a sequence number, so a slow response from an older request
   // can never overwrite the newest locale's content.
   let loadSequence = 0;
+  const markdownCache = new Map();
 
-  async function fetchMarkdown(file) {
-    const response = await fetch(file, { cache: 'no-store' });
+  async function fetchMarkdown(file, { bypassCache = false } = {}) {
+    if (!bypassCache && markdownCache.has(file)) {
+      return markdownCache.get(file);
+    }
+    const response = await fetch(file, bypassCache ? { cache: 'no-store' } : {});
     if (!response.ok) throw new Error(`HTTP ${response.status} (${response.statusText})`);
-    return response.text();
+    const text = await response.text();
+    markdownCache.set(file, text);
+    return text;
   }
 
   function renderLoadFailure(message, file) {
@@ -409,7 +429,7 @@ function initNowPanel() {
       `<br>${escapeHtml(t('now.attemptedAt', { time: attemptedAt }))}</p>` +
       `<p>${escapeHtml(t('now.retry'))} <button type="button" class="terminal-link" id="retryNowBtn">${escapeHtml(t('now.retryAction'))}</button></p>`;
     const retry = document.getElementById('retryNowBtn');
-    if (retry) retry.addEventListener('click', loadNowMarkdown, { once: true });
+    if (retry) retry.addEventListener('click', () => loadNowMarkdown({ bypassCache: true }), { once: true });
   }
 
   // A file can be missing (never translated yet) or unreachable; either way the
@@ -427,14 +447,14 @@ function initNowPanel() {
 
   // Load the chosen locale's Markdown. Content that is not in the active locale
   // is wrapped and marked lang="en" and a one-line notice announces the fallback.
-  async function loadNowMarkdown() {
+  async function loadNowMarkdown(opts = {}) {
     const sequence = ++loadSequence;
     const locale = contentLocale();
     const file = NOW_CONTENT[locale];
     terminalOutput.setAttribute('aria-live', 'polite'); // announce whatever we render
 
     try {
-      const markdown = await fetchMarkdown(file);
+      const markdown = await fetchMarkdown(file, opts);
       if (sequence !== loadSequence) return; // a newer request already won
       terminalOutput.innerHTML = renderMarkdown(markdown);
       return;
@@ -514,7 +534,7 @@ function initNowPanel() {
     typeNext();
   }
 
-  nowBtn.addEventListener('click', async () => {
+  nowBtn.addEventListener('click', () => {
     // Toggle: clicking Now while its own dialog is open just closes it.
     if (nowDialog.open) {
       closeNowDialog();
@@ -522,10 +542,11 @@ function initNowPanel() {
     }
     nowBtn.setAttribute('aria-expanded', 'true');
     updateDialogDescription();
-    await loadNowMarkdown();
+    // Open immediately so the simulated typing runs while Markdown loads in parallel.
     if (typeof nowDialog.showModal === 'function') nowDialog.showModal();
     else nowDialog.setAttribute('open', '');
     runBootSequence();
+    loadNowMarkdown();
   });
 
   // "./chat" in the ls -la nav opens the chat with the exact same behavior
@@ -546,15 +567,24 @@ function initNowPanel() {
     });
   }
 
+  function stopBootSequence() {
+    if (bootTimer) {
+      clearTimeout(bootTimer);
+      bootTimer = null;
+    }
+  }
+
   function closeNowDialog() {
+    stopBootSequence();
     if (typeof nowDialog.close === 'function') nowDialog.close();
     else nowDialog.removeAttribute('open');
     nowBtn.setAttribute('aria-expanded', 'false');
     if (!suppressFocusReturn) nowBtn.focus();
   }
 
-  // Keep aria-expanded accurate when the dialog is dismissed via the Esc key
+  // Keep aria-expanded accurate and cancel pending typing timers when dismissed via Esc
   nowDialog.addEventListener('close', () => {
+    stopBootSequence();
     nowBtn.setAttribute('aria-expanded', 'false');
   });
 
@@ -610,6 +640,11 @@ function initIrcPanel() {
 
   let currentToken = localStorage.getItem('dc_irc_token') || '';
   let pollTimer = null;
+  let syncInFlight = false;
+  let syncQueued = false;
+  let syncAbortController = null;
+  let lastLogHtml = null;
+  let lastUsersHtml = null;
   // Client-side-only status lines (e.g. "slow down"); never stored server-side.
   // syncIrc() rebuilds the whole log with innerHTML right after a send, so they
   // are kept here and re-appended - otherwise a send error would appear and
@@ -644,12 +679,19 @@ function initIrcPanel() {
       clearInterval(pollTimer);
       pollTimer = null;
     }
+    syncQueued = false;
+    if (syncAbortController) {
+      syncAbortController.abort();
+      syncAbortController = null;
+    }
   }
 
   function setLockedUI(errorMsg = '') {
     stopPolling();
     systemLines = []; // a new session must not inherit the last one's errors
     motdLine = null;
+    lastLogHtml = null;
+    lastUsersHtml = null;
     ircRoom.hidden = true;
     ircAdminBar.hidden = true;
     // collapse the users list again for the next session
@@ -693,11 +735,19 @@ function initIrcPanel() {
 
   async function syncIrc(opts = {}) {
     if (!currentToken) return false;
+    if (syncInFlight) {
+      if (!opts.connecting) syncQueued = true;
+      return false;
+    }
+    syncInFlight = true;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    syncAbortController = controller;
     if (opts.connecting) ircStatusText.textContent = '[connecting]';
     try {
       const res = await fetch(`${API_URL}/messages`, {
         headers: { 'x-token': currentToken },
         cache: 'no-store',
+        signal: controller ? controller.signal : undefined,
       });
       if (!res.ok) {
         if (res.status === 401) {
@@ -737,19 +787,22 @@ function initIrcPanel() {
         // Map nick -> token so the chip button can reference the token without
         // rendering it (nicks are unique: login rejects duplicates).
         activeUserTokens = new Map(data.activeUsers.map((u) => [u.nick, u.token]));
-        ircTokenList.innerHTML = data.activeUsers
+        const usersHtml = data.activeUsers
           .map(
             (u) =>
               `<span class="irc-token-chip">${escapeHtml(u.nick)} ` +
               `<button type="button" class="irc-inline-btn irc-danger-btn" data-revoke-nick="${escapeHtml(u.nick)}" title="${escapeHtml(maskToken(u.token))}" aria-label="Revoke token for ${escapeHtml(u.nick)}">[×]</button></span>`
           )
           .join('');
-        const n = data.activeUsers.length;
-        ircUsersToggle.textContent =
-          `${ircTokenList.hidden ? '[+]' : '[-]'} ${n} user${n === 1 ? '' : 's'}`;
+        if (usersHtml !== lastUsersHtml) {
+          lastUsersHtml = usersHtml;
+          ircTokenList.innerHTML = usersHtml;
+          const n = data.activeUsers.length;
+          ircUsersToggle.textContent =
+            `${ircTokenList.hidden ? '[+]' : '[-]'} ${n} user${n === 1 ? '' : 's'}`;
+        }
       }
 
-      const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
       // Same shape as every other log entry: [hh:mm]<nick> text. motdLine is
       // null when the room has no topic (gist unavailable or cleared): guard
       // before touching .time, otherwise the whole render dies.
@@ -757,7 +810,7 @@ function initIrcPanel() {
       const motdHtml = motdLine
         ? `<div class="irc-motd">${motdTime}&lt;${escapeHtml(motdLine.nick)}&gt; [motd] ${escapeHtml(motdLine.text)}</div>`
         : '';
-      ircLog.innerHTML = motdHtml + (data.messages || [])
+      const logHtml = motdHtml + (data.messages || [])
         .map((m) => {
           const nickClass = m.isAdmin ? 'irc-msg-nick is-admin' : 'irc-msg-nick';
           const delBtn = admin
@@ -772,16 +825,29 @@ function initIrcPanel() {
         })
         .join('');
 
-      if (wasAtBottom) ircLog.scrollTop = ircLog.scrollHeight;
-      renderSystemLines();
+      if (logHtml !== lastLogHtml) {
+        const wasAtBottom = ircLog.scrollHeight - ircLog.scrollTop <= ircLog.clientHeight + 40;
+        lastLogHtml = logHtml;
+        ircLog.innerHTML = logHtml;
+        if (wasAtBottom) ircLog.scrollTop = ircLog.scrollHeight;
+        renderSystemLines();
+      }
       return true;
-    } catch {
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
       ircStatusText.textContent = '[offline]';
       if (!ircAuthForm.hidden) {
         ircAuthError.textContent = 'Cannot reach the server - it may still be waking up. Try again in a few seconds.';
         ircAuthError.hidden = false;
       }
       return false;
+    } finally {
+      if (syncAbortController === controller) syncAbortController = null;
+      syncInFlight = false;
+      if (syncQueued && ircDialog.open && currentToken && !document.hidden) {
+        syncQueued = false;
+        syncIrc();
+      }
     }
   }
 
@@ -924,6 +990,9 @@ function initIrcPanel() {
   });
 
   function renderSystemLines() {
+    for (const existing of ircLog.querySelectorAll('.irc-system-line')) {
+      existing.remove();
+    }
     for (const text of systemLines) {
       const line = document.createElement('div');
       line.className = 'irc-system-line';
@@ -973,7 +1042,8 @@ function initIrcPanel() {
       headers: { 'Content-Type': 'application/json', 'x-token': currentToken },
       body: JSON.stringify({ nick }),
     });
-    const data = await res.json();
+    if (!res.ok) return;
+    const data = await res.json().catch(() => ({}));
     if (data.token) {
       ircGeneratedToken.textContent = `${data.nick}: ${data.token}`;
       ircNewNickInput.value = '';

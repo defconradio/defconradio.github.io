@@ -69,6 +69,14 @@ A merge is blocked when any of those scans reports violations.
 - **Terminal/terminal-dialog text.** The Now dialog simulates a terminal whose prompt
   is `latam@defcon: ~/now$`. Any prompt string lives in `index.html`; keep it consistent.
 
+## Performance rules
+
+- **Compositor-only animations.** Animate `transform` and `opacity` (never `background-position` or `box-shadow` inside `@keyframes`), and avoid `transition: all` on interactive chrome sitting above the background video.
+- **Pause work off-screen.** Keep decorative video playback and CSS animations paused when `document.hidden` is true, when `prefers-reduced-motion: reduce` matches, or when `navigator.connection.saveData` is enabled.
+- **Guarded polling.** Every `setInterval` must skip work when `document.hidden` is true, prevent overlapping in-flight requests, abort cleanly on dialog close/sign-out, and skip rewriting `innerHTML` when the rendered markup is unchanged.
+- **Fast interaction response.** Load `script.js` with `defer`, preload `i18n.js` with `modulepreload`, and open dialogs immediately without blocking on `fetch()`.
+- **Verify locally.** Run `node scripts/perf-check.mjs` after editing `index.html`, `style.css`, `walk/walk.css`, or `script.js`.
+
 ## Do not
 
 - Do not add links to external resources from inside `.github/copilot-instructions.md` —
