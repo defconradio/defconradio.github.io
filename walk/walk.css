@@ -1,73 +1,90 @@
 /* Eliminamos márgenes y ponemos fondo de página negro */
-html,body {
-  margin:0;
-  background:#000;
-}
-
-/* Bernard Bernoulli: Animación del personaje */
-#bern {
-  /* Tamaño de la viñeta individual */
-  width:112px;
-  height:156px;
-  /* Cómo hay establecido un tamaño, centramos con margin:auto */
-  margin:auto;  
-  /* Cargamos el sprite (el repeat-x se puede omitir, por defecto se repite) */
-  background:url(bern.png) repeat-x;
-  /* Aplicamos la animación "walk": 0.8seg, 6 viñetas y repetimos infinitamente */
-  animation:walk .8s steps(6) infinite;
-  /* Posicionamos el personaje sobre el camino de madera */
-  position:relative;
-  bottom:34px;
-  left: -840px;
-}
-
-/* Animación de personaje caminando: Simplemente mueve el sprite sheet hacia la izquierda, realizando el movimiento. */
-@keyframes walk {
-  /* Partimos de la primera viñeta del sprite sheet */
-  0% { background-position:0 }
-  /* El tamaño total de ancho del sprite. Es negativo para que no "camine" hacia atrás */
-  100% { background-position:-672px }
+html, body {
+  margin: 0;
+  background: #000;
 }
 
 /* Animación del cielo. Efecto "Parallax", va más lento que el mar. */
 #sky {
-  background:url(cielo.png) repeat-X;
+  position: relative;
+  min-height: 301px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#sky::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + 550px);
+  height: 148px;
+  background: url(cielo.png) repeat-x 0 0;
+  will-change: transform;
   animation: movebg 9s linear infinite;
 }
 
-/* Animación del mar. */
+/* Animación del mar (capa transformada + sombra interior estática). */
 #sea {
-  background:url(mar.png) repeat-x;
+  position: relative;
+  top: 145px;
+  height: 156px;
+  z-index: 1;
+}
+
+#sea::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + 550px);
+  height: 100%;
+  background: url(mar.png) repeat-x 0 0;
+  will-change: transform;
   animation: movebg 6s linear infinite;
-  /* Posicionamos el mar, para que no solape al cielo */
-  position:relative;
-  top:145px;
-  /* Pequeño degradado interior para suavizar el mar. Puede consumir muchos recursos */
-  box-shadow:10px 10px 45px RGBA(0,0,0, 0.85) inset;
 }
 
-/* Animación para mover cielo y mar */
+#sea::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 10px 10px 45px rgba(0, 0, 0, 0.85) inset;
+  pointer-events: none;
+}
+
+/* Bernard Bernoulli: animación del sprite sheet en compositor (6x112px) */
+#bern {
+  width: 112px;
+  height: 156px;
+  margin: auto;
+  overflow: hidden;
+  position: relative;
+  bottom: 34px;
+  left: -840px;
+  z-index: 2;
+  contain: strict;
+}
+
+#bern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 672px;
+  height: 156px;
+  background: url(bern.png) no-repeat 0 0;
+  will-change: transform;
+  animation: walk 0.8s steps(6) infinite;
+}
+
+@keyframes walk {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-672px, 0, 0); }
+}
+
 @keyframes movebg {
-  0% { background-position:550px } 
-  100% { background-position:0 }
-}
-
-/* OPCIONAL: Guybrush */
-#gb {
-  width:104px;
-  height:150px;
-  background:url(guy.png) no-repeat;
-  animation:gbwalk 1s steps(6) infinite;
-  margin:auto;
-  position:relative;
-  top:34px;
-  /* Ojo, muy costoso en rendimiento */
-  /* filter:drop-shadow(5px 5px 5px #000); */
-}
-
-@keyframes gbwalk {
-  0% { background-position:0 }
-  100% { background-position:-624px }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-550px, 0, 0); }
 }
 
 /* Available to screen readers, removed from the visual layout */
@@ -87,8 +104,11 @@ html,body {
 /* Respect the operating system "reduce motion" setting */
 @media (prefers-reduced-motion: reduce) {
   #sky,
+  #sky::before,
   #sea,
-  #bern {
+  #sea::before,
+  #bern,
+  #bern::before {
     animation: none;
   }
 }
