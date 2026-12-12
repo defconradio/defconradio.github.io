@@ -8,11 +8,6 @@
 [![Durable State Handoff](https://github.com/defconradio/defconradio.github.io/actions/workflows/durable-state.yml/badge.svg?branch=master)](https://github.com/defconradio/defconradio.github.io/actions/workflows/durable-state.yml)
 [![GH-600 Domains](https://img.shields.io/badge/GH--600%20domains%201--6-%E2%9C%85%20implemented-brightgreen)](https://github.com/defconradio/defconradio.github.io/issues/5)
 
-Personal static site at **[defcon.lat](https://defcon.lat)** — the DEF CON Radio companion
-page with a live track ticker, a terminal-style "Now" dialog, and an animated
-`walk` scene. No build step: HTML, CSS and plain JavaScript served straight from
-`master` by GitHub Pages.
-
 **The `accessibility` badge is the axe-core gate**: it scans every user-facing
 page with axe-core in real Chromium and must be green (0 violations) on every
 pull request. The required status checks (`axe-core` and
