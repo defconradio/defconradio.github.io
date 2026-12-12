@@ -1,0 +1,6 @@
+{
+  "name": "defconradio-github-io",
+  "private": true,
+  "type": "module",
+  "description": "Static GitHub Pages scaffold for DEFCON latam (no build step). Marks the repo .js files as ES modules so Node --check and node:test load them correctly."
+}

@@ -85,13 +85,13 @@ jobs:
 
           case "$ROLE" in
             reviewer)
-              EVIDENCE="$(printf '%s\n' "$CHANGED" | grep -E '^(index\.html|walk/|style\.css|script\.js|i18n\.js)' || true)"
+              EVIDENCE="$(printf '%s\n' "$CHANGED" | grep -E '^(index\.html|walk/|style\.css|js/|script\.js|i18n\.js)' || true)"
               ;;
             auditor)
               EVIDENCE="$(printf '%s\n' "$CHANGED" | grep -E '^(\.github/|docs/)' || true)"
               ;;
             verifier)
-              EVIDENCE="$(node --check script.js >/dev/null 2>&1 && echo 'node --check script.js: passed' || echo 'node --check script.js: FAILED')"
+              EVIDENCE="$(for f in script.js i18n.js $(find js -name '*.js' 2>/dev/null | sort); do [ -f "$f" ] || continue; node --check "$f" >/dev/null 2>&1 && echo "node --check $f: passed" || echo "node --check $f: FAILED"; done)"
               ;;
           esac
           ROLE="$ROLE" TASK="$TASK" EVIDENCE="$EVIDENCE" node -e '

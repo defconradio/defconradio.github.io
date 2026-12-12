@@ -42,7 +42,7 @@ jobs:
         node --check scripts/guardrails.mjs &&
         node --check scripts/enforce-guardrail.mjs
       apagar_scan: >-
-        node --test scripts/session-state.test.mjs scripts/evaluation.test.mjs scripts/orchestration.test.mjs scripts/guardrails.test.mjs
+        node --test scripts/session-state.test.mjs scripts/evaluation.test.mjs scripts/orchestration.test.mjs scripts/guardrails.test.mjs scripts/frontend-modules.test.mjs
       apagar_fail_on_error: true
       apagar_setup_node: true
       apagar_comment: false
