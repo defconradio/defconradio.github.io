@@ -58,7 +58,7 @@ export function findTransitionAllViolations(css, fileLabel) {
 
 export function findScriptTagViolations(html, fileLabel = 'index.html') {
   const issues = [];
-  const tagRe = /<script\b[^>]*\bsrc=["']script\.js["'][^>]*>/gi;
+  const tagRe = /<script\b[^>]*\bsrc=["'](?:script\.js|js\/main\.js)["'][^>]*>/gi;
   let match;
   while ((match = tagRe.exec(html)) !== null) {
     if (!/\b(defer|async)\b/i.test(match[0]) && !/\btype=["']module["']/i.test(match[0])) {
@@ -105,16 +105,36 @@ export function auditRepo(root) {
   const indexHtml = readFileSync(join(root, 'index.html'), 'utf8');
   errors.push(...findScriptTagViolations(indexHtml, 'index.html'));
 
-  const scriptJs = readFileSync(join(root, 'script.js'), 'utf8');
-  errors.push(...findUnguardedIntervals(scriptJs, 'script.js'));
+  const jsFiles = [];
+  for (const rel of ['script.js', 'i18n.js']) {
+    try {
+      const content = readFileSync(join(root, rel), 'utf8');
+      jsFiles.push({ rel, content });
+    } catch {
+      // Optional once root compatibility shims are removed.
+    }
+  }
+  const jsDir = join(root, 'js');
+  try {
+    for (const full of walkFiles(jsDir)) {
+      if (extname(full).toLowerCase() !== '.js') continue;
+      const rel = relative(root, full).replace(/\\/g, '/');
+      jsFiles.push({ rel, content: readFileSync(full, 'utf8') });
+    }
+  } catch {
+    // No js/ directory present.
+  }
+
+  for (const file of jsFiles) {
+    errors.push(...findUnguardedIntervals(file.content, file.rel));
+  }
 
   const corpus = [
     indexHtml,
     readFileSync(join(root, 'walk/walk.html'), 'utf8'),
     readFileSync(join(root, 'style.css'), 'utf8'),
     readFileSync(join(root, 'walk/walk.css'), 'utf8'),
-    scriptJs,
-    readFileSync(join(root, 'i18n.js'), 'utf8'),
+    ...jsFiles.map((f) => f.content),
   ].join('\n');
 
   for (const full of walkFiles(root)) {
