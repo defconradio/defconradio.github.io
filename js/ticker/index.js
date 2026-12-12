@@ -1,11 +1,14 @@
 import {
+  STALL_GRACE_MS,
+  STREAM_URLS,
   applyTrackFailure,
   applyTrackSuccess,
+  computeReconnectDelay,
   computeNextPollDelay,
   createTickerState,
+  nextStreamIndex,
 } from './state.js';
 
-const STREAM_URL = 'https://ice6.somafm.com/defcon-128-mp3';
 const TRACK_METADATA_URL = 'https://somafm.com/songs/defcon.json';
 
 /**
@@ -26,14 +29,73 @@ export function initTicker({ i18n }) {
 
   let tickerState = createTickerState();
   let isPlayingState = false;
+  let wantsToPlay = false;
   let pollTimer = null;
+  let recoveryTimer = null;
+  let stallTimer = null;
   let isFetchingTrack = false;
+  let streamIndex = 0;
+  let retryAttempt = 0;
 
   function clearPollTimer() {
     if (pollTimer !== null) {
       clearTimeout(pollTimer);
       pollTimer = null;
     }
+  }
+
+  function clearRecoveryTimers() {
+    if (recoveryTimer !== null) {
+      clearTimeout(recoveryTimer);
+      recoveryTimer = null;
+    }
+    if (stallTimer !== null) {
+      clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+  }
+
+  function retryStream(reason) {
+    if (!wantsToPlay || recoveryTimer !== null) return;
+    if (stallTimer !== null) {
+      clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+    streamIndex = nextStreamIndex(streamIndex);
+    const delayMs = computeReconnectDelay(retryAttempt);
+    retryAttempt += 1;
+    console.warn(`Radio stream ${reason}; retrying ${STREAM_URLS[streamIndex]} in ${delayMs}ms`);
+    recoveryTimer = setTimeout(() => {
+      recoveryTimer = null;
+      connectStream();
+    }, delayMs);
+  }
+
+  function startStallTimer() {
+    if (!wantsToPlay || stallTimer !== null || recoveryTimer !== null) return;
+    stallTimer = setTimeout(() => {
+      stallTimer = null;
+      if (wantsToPlay && !audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        retryStream('stalled without recoverable buffered data');
+      }
+    }, STALL_GRACE_MS);
+  }
+
+  function markPlaying() {
+    clearRecoveryTimers();
+    retryAttempt = 0;
+    if (isPlayingState) return;
+    playBtn.classList.add('playing');
+    playIcon.textContent = '\u275A\u275A';
+    setPlayButtonState(true);
+    startTrackPolling();
+  }
+
+  function markStopped() {
+    playBtn.classList.remove('playing');
+    playIcon.textContent = '\u25B6';
+    setPlayButtonState(false);
+    stopTrackPolling();
   }
 
   function scheduleNextPoll(delayMs) {
@@ -110,46 +172,81 @@ export function initTicker({ i18n }) {
     playBtn.setAttribute('aria-label', i18n.t(isPlaying ? 'radio.pause' : 'radio.play'));
   }
 
-  function playStream() {
-    if (!audio.getAttribute('src')) {
-      audio.src = STREAM_URL;
-      audio.load();
-    }
+  function connectStream() {
+    if (!wantsToPlay) return;
+    clearTimeout(recoveryTimer);
+    recoveryTimer = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    audio.src = STREAM_URLS[streamIndex];
+    audio.load();
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise
-        .then(() => {
-          playBtn.classList.add('playing');
-          playIcon.textContent = '\u275A\u275A';
-          setPlayButtonState(true);
-          startTrackPolling();
-        })
+        .then(markPlaying)
         .catch((err) => {
-          console.warn('Autoplay blocked, awaiting user click:', err);
-          playBtn.classList.remove('playing');
-          playIcon.textContent = '\u25B6';
-          setPlayButtonState(false);
-          stopTrackPolling();
+          if (err && err.name === 'NotAllowedError') {
+            console.warn('Autoplay blocked, awaiting user click:', err);
+            wantsToPlay = false;
+            markStopped();
+            return;
+          }
+          retryStream(err && err.message ? err.message : 'play failed');
         });
     }
   }
 
+  function playStream() {
+    wantsToPlay = true;
+    connectStream();
+  }
+
   function pauseStream() {
+    wantsToPlay = false;
+    clearRecoveryTimers();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
-    playBtn.classList.remove('playing');
-    playIcon.textContent = '\u25B6';
-    setPlayButtonState(false);
-    stopTrackPolling();
+    markStopped();
   }
+
+  audio.addEventListener('playing', () => {
+    if (wantsToPlay) markPlaying();
+  });
+  audio.addEventListener('waiting', startStallTimer);
+  audio.addEventListener('stalled', startStallTimer);
+  audio.addEventListener('canplay', () => {
+    if (stallTimer !== null) {
+      clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+  });
+  audio.addEventListener('error', () => retryStream('reported a media error'));
+  audio.addEventListener('ended', () => retryStream('ended unexpectedly'));
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       clearPollTimer();
+      return;
+    }
+    if (!wantsToPlay) return;
+    if (audio.error || audio.paused || audio.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+      retryStream('needs reconnect after returning to the tab');
     } else if (isPlayingState) {
       tickerState = { ...tickerState, failures: 0 };
       void fetchTrackInfo();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    if (wantsToPlay && (audio.error || audio.paused || audio.readyState < HTMLMediaElement.HAVE_CURRENT_DATA)) {
+      if (recoveryTimer !== null) {
+        clearTimeout(recoveryTimer);
+        recoveryTimer = null;
+      }
+      retryAttempt = 0;
+      connectStream();
     }
   });
 
@@ -158,7 +255,7 @@ export function initTicker({ i18n }) {
 
   playBtn.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (audio.paused || !audio.getAttribute('src')) {
+    if (!wantsToPlay) {
       playStream();
     } else {
       pauseStream();

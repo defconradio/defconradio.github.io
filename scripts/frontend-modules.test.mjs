@@ -11,11 +11,17 @@ import {
 } from '../js/i18n.js';
 import {
   BASE_POLL_MS,
+  BASE_RECONNECT_MS,
   MAX_POLL_MS,
+  MAX_RECONNECT_MS,
+  STALL_GRACE_MS,
+  STREAM_URLS,
   applyTrackFailure,
   applyTrackSuccess,
   computeNextPollDelay,
+  computeReconnectDelay,
   createTickerState,
+  nextStreamIndex,
   normalizeTrackPayload,
 } from '../js/ticker/state.js';
 import {
@@ -65,6 +71,16 @@ test('ticker state normalizes payloads and applies capped exponential backoff', 
   assert.equal(computeNextPollDelay(1), BASE_POLL_MS * 2);
   assert.equal(computeNextPollDelay(2), BASE_POLL_MS * 4);
   assert.equal(computeNextPollDelay(10), MAX_POLL_MS);
+  assert.deepEqual(STREAM_URLS, [
+    'https://ice5.somafm.com/defcon-128-mp3',
+    'https://ice4.somafm.com/defcon-128-mp3',
+  ]);
+  assert.equal(STALL_GRACE_MS, 12_000);
+  assert.equal(nextStreamIndex(0), 1);
+  assert.equal(nextStreamIndex(1), 0);
+  assert.equal(computeReconnectDelay(0), BASE_RECONNECT_MS);
+  assert.equal(computeReconnectDelay(1), BASE_RECONNECT_MS * 2);
+  assert.equal(computeReconnectDelay(10), MAX_RECONNECT_MS);
 
   const initial = createTickerState();
   const s1 = applyTrackSuccess(initial, { songs: [{ artist: 'A', title: 'B' }] });
