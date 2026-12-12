@@ -456,17 +456,6 @@ html, body {
   }
 }
 
-.talk-arrow {
-  color: rgba(255, 255, 255, 0.6);
-  transition: transform var(--transition-fast), color var(--transition-fast);
-  flex-shrink: 0;
-}
-
-.talk-btn:hover .talk-arrow {
-  transform: translateX(3px);
-  color: #ffffff;
-}
-
 @media (max-width: 480px) {
   .site-footer {
     bottom: 32px;
