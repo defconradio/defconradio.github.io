@@ -17,6 +17,8 @@ Scaffold a new page for this static site:
 5. Auto-updating content lives in an element with `aria-live="polite"`.
 6. Never override the browser focus ring; honor
    `@media (prefers-reduced-motion: reduce)` for every animation/video.
-7. Register the page in `scripts/a11y-check.mjs`'s URL list so the gate scans it.
+7. No registration needed: `scripts/a11y-check.mjs` discovers every `.html` file in
+   the repository, so the new page is scanned automatically. (Keep it out of
+   directories whose name starts with `.`.)
 8. Validate: `python3 serve.py` then `node scripts/a11y-check.mjs` — must report 0
    violations before the change is done.
