@@ -12,7 +12,7 @@ actually lives, how to verify it, and what this repository's hook layer adds on 
 |---|---|---|---|
 | Required checks `axe-core` + `quality-gate / quality-gate` | [`ruleset.json`](./ruleset.json) | preventive | ✅ applied to `master` |
 | 1 approving review, stale dismissal, last-push approval, thread resolution | [`ruleset.json`](./ruleset.json) | preventive | ✅ applied |
-| No bypass actors (`bypass_actors: []`) | [`ruleset.json`](./ruleset.json) | preventive | ✅ applied |
+| Bypass granted to Repository **admin** (`actor_id: 5`), **maintain** (`2`), **write** (`4`) roles | [`ruleset.json`](./ruleset.json) | preventive | ✅ applied |
 | Deletion / non-fast-forward protection | [`ruleset.json`](./ruleset.json) | preventive | ✅ applied |
 | Repo-wide agent instructions | [`../.github/copilot-instructions.md`](../.github/copilot-instructions.md) | guidance | ✅ |
 | Path-scoped instructions (6 domains) | [`../.github/instructions/*.instructions.md`](../.github/instructions/) | guidance | ✅ |
@@ -51,7 +51,7 @@ when done.
 ### Suggested verification one-liners (admin token required)
 
 ```bash
-# Effective ruleset on master (expect both required contexts, bypass_actors empty)
+# Effective ruleset on master (expect both required contexts, bypass limited to admin/maintain/write)
 curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github+json" \
   https://api.github.com/repos/defconradio/defconradio.github.io/rulesets \
@@ -79,7 +79,7 @@ the comment block in [`../.github/workflows/evaluation.yml`](../.github/workflow
 
 ## 4. What must never happen
 
-- `bypass_actors` gaining an entry, or a required context being removed to unblock a PR.
+- Bypass for a role below write (read/triage), or the `write`/`maintain`/`admin` bypass entries in `bypass_actors` replaced by agent/bot apps, or a required context (`axe-core`, `quality-gate / quality-gate`) removed to unblock a PR.
 - A scanner (axe-core, CodeQL) disabled or globally suppressed to go green.
 - Tokens, keys, or PII written into hooks, reports, artifacts, or job summaries.
 - A blocked review thread resolved without the actual fix, or a force-merge to "keep moving".

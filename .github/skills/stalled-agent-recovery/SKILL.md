@@ -38,7 +38,9 @@ that would bypass a review or check.
 
 ## 4. Never
 
-- Force-merge, or add yourself to `bypass_actors` in `docs/ruleset.json`.
+- Force-merge, or widen `bypass_actors` in `docs/ruleset.json` beyond the
+  maintainer/collaborator roles (admin `5`, maintain `2`, write `4`) — for example
+  by adding yourself, a bot, or an app.
 - Disable, skip, or rename a required check to clear a block.
 - Resolve blocking review threads without the actual fix.
 - Leave a suspected credential exposure un-rotated — revoke the secret first, then re-assign the

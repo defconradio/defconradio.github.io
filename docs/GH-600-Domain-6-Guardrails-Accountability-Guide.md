@@ -22,7 +22,7 @@ No single control is trusted with everything. Each layer answers exactly one que
 | Tool lists | *What can the agent touch at all?* | `tools:` frontmatter (e.g. reviewers get `read`/`search` only) |
 | Hooks | *Can this one action be intercepted?* | `.github/hooks/*.json` + the policy engine below |
 | Workflows | *Did the change pass validation?* | `accessibility.yml`, `evaluation.yml`, `codeql.yml` |
-| Rulesets | *May this change reach `master`?* | [ruleset.json](./ruleset.json) (required checks, 1 review, no bypass) |
+| Rulesets | *May this change reach `master`?* | [ruleset.json](./ruleset.json) (required checks, 1 review, maintainer/collaborator bypass) |
 | Audit logs | *Who did what, when?* | PR timeline, workflow logs, audit-log events |
 
 **Policy vs guidance:** instructions *guide*, tool lists *limit*, hooks *intercept*, workflows
@@ -55,7 +55,9 @@ selectControl('anything unknown');        // null → ask a human, never "no con
 - Issues define work · branches isolate changes · PRs review changes · checks validate changes.
 - **Rulesets gate merge:** [`docs/ruleset.json`](./ruleset.json) requires `axe-core` and
   `quality-gate / quality-gate`, demands 1 approving review, dismisses stale reviews, requires last
-  push approval and review-thread resolution, and has an **empty `bypass_actors`** — nobody skips it.
+  push approval and review-thread resolution, and grants bypass only to the maintainer and
+  collaborator repository roles (admin `5`, maintain `2`, write `4`) — read/triage users and
+  bots cannot skip it.
 - **Workflow approval is an accountability gate:** when Copilot (or any agent) pushes workflow
   changes, the run waits for **"Approve and run workflows"**. That pause is a control working, not a
   build error — approve it deliberately, read the diff first.
@@ -190,7 +192,7 @@ defconradio.github.io/
 │   ├── plans/
 │   │   └── gh-600-domain-6-plan.md            # Durable plan artifact
 │   ├── GH-600-Domain-6-Guardrails-Accountability-Guide.md  # This guide
-│   ├── ruleset.json                           # Enforcing layer: required checks, no bypass
+│   ├── ruleset.json                           # Enforcing layer: required checks, maintainer/collaborator bypass
 │   ├── ruleset-api.md / ruleset-ui.md         # How to activate/verify the ruleset
 │   └── ruleset.md *(planned)*                 # Control inventory + platform-settings checklist
 └── scripts/

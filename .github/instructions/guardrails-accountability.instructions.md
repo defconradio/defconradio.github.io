@@ -20,8 +20,11 @@ applyTo: "{.github/hooks/**,.github/workflows/**,docs/ruleset*.md,docs/GH-600-Do
   denies `git push` with no refspec (target unprovable) and any push whose refspec resolves to a
   protected ref (`master`/`main`) — with an actionable reason (open a PR), never a vague "blocked".
 - **Protective controls are repo/platform files, not docs.** `docs/ruleset.json` must keep both
-  required contexts (`axe-core`, `quality-gate / quality-gate`) and an empty `bypass_actors`; do not
-  weaken it to clear a gate. Platform-side (secret scanning + push protection, CodeQL, environment
+  required contexts (`axe-core`, `quality-gate / quality-gate`) and restrict `bypass_actors` to
+  the maintainer/collaborator repository roles — admin (`5`), maintain (`2`), write (`4`) — so a
+  maintainer can merge without waiting for the gate while read/triage users and bots cannot. Do
+  not widen the bypass list to apps, teams, or bots, and do not weaken the required contexts to
+  clear a gate. Platform-side (secret scanning + push protection, CodeQL, environment
   required reviewers) lives in GitHub settings — document and verify, do not simulate.
 - **Accountability needs a trail.** PR timeline, workflow logs/artifacts, check runs, session logs,
   and audit-log events (e.g. `artifact.destroy`) are the evidence set; the postToolUse observer hook
