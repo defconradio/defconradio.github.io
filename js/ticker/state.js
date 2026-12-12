@@ -5,6 +5,13 @@
 
 export const BASE_POLL_MS = 15_000;
 export const MAX_POLL_MS = 120_000;
+export const BASE_RECONNECT_MS = 2_000;
+export const MAX_RECONNECT_MS = 30_000;
+export const STALL_GRACE_MS = 12_000;
+export const STREAM_URLS = Object.freeze([
+  'https://ice5.somafm.com/defcon-128-mp3',
+  'https://ice4.somafm.com/defcon-128-mp3',
+]);
 
 export function createTickerState() {
   return {
@@ -26,6 +33,20 @@ export function normalizeTrackPayload(payload) {
 export function computeNextPollDelay(failures, { baseMs = BASE_POLL_MS, maxMs = MAX_POLL_MS } = {}) {
   const count = Number.isFinite(failures) && failures > 0 ? Math.floor(failures) : 0;
   return Math.min(maxMs, baseMs * 2 ** Math.min(count, 6));
+}
+
+export function computeReconnectDelay(
+  failures,
+  { baseMs = BASE_RECONNECT_MS, maxMs = MAX_RECONNECT_MS } = {}
+) {
+  const count = Number.isFinite(failures) && failures > 0 ? Math.floor(failures) : 0;
+  return Math.min(maxMs, baseMs * 2 ** Math.min(count, 4));
+}
+
+export function nextStreamIndex(index, total = STREAM_URLS.length) {
+  const size = Number.isInteger(total) && total > 0 ? total : STREAM_URLS.length;
+  const current = Number.isInteger(index) ? index : 0;
+  return (current + 1) % size;
 }
 
 export function applyTrackSuccess(state, payload) {
