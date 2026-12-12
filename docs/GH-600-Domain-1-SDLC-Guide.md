@@ -186,6 +186,9 @@ Deploy this ruleset to GitHub to enforce Domain 1 branch protection:
         "required_status_checks": [
           {
             "context": "axe-core"
+          },
+          {
+            "context": "quality-gate / quality-gate"
           }
         ]
       }
