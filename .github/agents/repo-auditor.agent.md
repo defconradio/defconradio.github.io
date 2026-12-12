@@ -16,7 +16,8 @@ Check specifically:
   `contents: read` and only escalates `security-events: write` (CodeQL) or
   `pull-requests: write` (PR comments)
 - `docs/ruleset.json` still requires `axe-core` and `quality-gate / quality-gate`
-  and keeps `bypass_actors` empty
+  and keeps `bypass_actors` limited to the maintainer/collaborator roles
+  (admin `5`, maintain `2`, write `4`) — no apps, teams, or bots
 - artifacts upload with `if-no-files-found: error` where the run must fail loudly
 
 Report findings as file path + line number. A finding must be marked **blocker**

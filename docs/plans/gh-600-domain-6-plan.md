@@ -39,8 +39,8 @@ verification checklist instead of being simulated.
   (no site-visible change ⇒ no new content-level axe review), and any credential/secret in any file,
   artifact, or job summary.
 - **`docs/ruleset.json`:** read-only reference — its required contexts (`axe-core`,
-  `quality-gate / quality-gate`) and empty `bypass_actors` are the enforcing layer; this task must not
-  weaken them.
+  `quality-gate / quality-gate`) and its maintainer/collaborator-only `bypass_actors` are the
+  enforcing layer; this task must not weaken them.
 - **Platform settings** (secret scanning, environment approvals, audit-log access) are documented in
   `docs/ruleset.md` for the owner to verify — not modified by this task (no admin token available).
 

@@ -186,12 +186,31 @@ Deploy this ruleset to GitHub to enforce Domain 1 branch protection:
         "required_status_checks": [
           {
             "context": "axe-core"
+          },
+          {
+            "context": "quality-gate / quality-gate"
           }
         ]
       }
     }
   ],
-  "bypass_actors": []
+  "bypass_actors": [
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 2,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 4,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    }
+  ]
 }
 ```
 

@@ -27,8 +27,11 @@ Do it in this order:
 1. Repo → **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
 2. **Ruleset Name**: `Accessibility gate (axe-core)`
 3. **Enforcement status**: `Active`
-4. **Bypass list**: leave empty. (Adding yourself here silently disables the gate for
-   your own pushes — that is the usual reason a "required" check never blocks anything.)
+4. **Bypass list**: add the three repository roles that should be able to merge
+   without waiting for the gate — **Repository admin**, **Repository maintain**, and
+   **Repository write** (the maintainer/collaborator set; this matches
+   `apagar-org`). Everyone below write (read/triage), plus bots and GitHub Apps,
+   stays blocked by the checks.
 5. **Target branches** → **Add target** → **Include** → `refs/heads/master`
    (or "Include default branch"). Do **not** type `main` — your default branch is
    **`master`**.
