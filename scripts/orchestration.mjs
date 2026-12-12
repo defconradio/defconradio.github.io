@@ -46,7 +46,7 @@ export const ROLE_PROFILES = Object.freeze({
     agent: 'a11y-reviewer',
     description: 'Reviews user-facing pages for accessibility and markup invariants.',
     tools: Object.freeze(['read', 'search']),
-    owns: Object.freeze(['index.html', 'walk/**', 'style.css', 'script.js', 'i18n.js']),
+    owns: Object.freeze(['index.html', 'walk/**', 'style.css', 'js/**', 'script.js', 'i18n.js']),
     artifact: 'handoff/reviewer.json',
     jobSummary: '### reviewer handoff',
   }),
