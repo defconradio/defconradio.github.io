@@ -16,7 +16,7 @@ Mastering the GH-600 to get ready for the agentic future ahead
 All domains are complete — testing everything right now!
 
 ## MVVM Architecture & Kotlin Multiplatform Scaffold
-Building my day-to-day scaffold, now integrating Domain 1 and Domain 2 from GH-600.
+Building my day-to-day scaffold with all six GH-600 domains integrated — testing everything right now.
 
 - [KMP scaffold](https://github.com/defconradio/KMP-scaffold)
 
@@ -35,6 +35,10 @@ Trying to stay up to date with Blockstream Research's FROST DKG work and followi
 ## Community & Collaboration
 Collaborating with some amazing people to adapt to this fast-evolving world, don't get lost into the oblivion!
 
-We're also setting up our own XMPP server, made possible thanks to a wonderful open-internet activist who generously donated free server space for us. Huge love and gratitude to everyone keeping the open web alive!
+## XMPP Server & Web Chat
+Running our own XMPP server with web chat, made possible thanks to a wonderful open-internet activist who generously donated free server space for us. Huge love and gratitude to everyone keeping the open web alive!
 
-last updated: 2026-12-10
+- [xmpp.lat](https://www.xmpp.lat)
+- [prosody-webchat](https://github.com/defconradio/prosody-webchat)
+
+last updated: 2026-12-17

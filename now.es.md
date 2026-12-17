@@ -16,7 +16,7 @@ Dominando el GH-600 para prepararme para el futuro agéntico que viene
 Todos los dominios están completos — ¡probando todo ahora mismo!
 
 ## Arquitectura MVVM y base de Kotlin Multiplatform
-Construyendo mi base de trabajo diaria, ahora integrando el Dominio 1 y el Dominio 2 del GH-600.
+Construyendo mi base de trabajo diaria con los seis dominios del GH-600 integrados — ¡probando todo ahora mismo!
 
 - [Base de KMP](https://github.com/defconradio/KMP-scaffold)
 
@@ -35,6 +35,10 @@ Tratando de mantenerme al día con el trabajo de FROST DKG de Blockstream Resear
 ## Comunidad y colaboración
 Colaborando con personas increíbles para adaptarnos a este mundo que evoluciona tan rápido, ¡no te pierdas en el olvido!
 
-También estamos montando nuestro propio servidor XMPP, posible gracias a un increíble activista del internet abierto que generosamente nos donó espacio en un servidor gratuito. ¡Mucho amor y gratitud a quienes mantienen viva la web abierta!
+## Servidor XMPP y chat web
+Tenemos nuestro propio servidor XMPP con chat web, posible gracias a un increíble activista del internet abierto que generosamente nos donó espacio en un servidor gratuito. ¡Mucho amor y gratitud a quienes mantienen viva la web abierta!
 
-última actualización: 2026-12-10
+- [xmpp.lat](https://www.xmpp.lat)
+- [prosody-webchat](https://github.com/defconradio/prosody-webchat)
+
+última actualización: 2026-12-17
