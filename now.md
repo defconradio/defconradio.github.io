@@ -42,3 +42,5 @@ Running our own XMPP server with web chat, made possible thanks to a wonderful o
 - [prosody-webchat](https://github.com/defconradio/prosody-webchat)
 
 last updated: 2026-12-17
+
+P.D.: Today is a sad day. Anna's Archive shut down today, but [welib another day](https://welib.gl).
