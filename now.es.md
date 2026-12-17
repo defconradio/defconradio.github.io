@@ -36,9 +36,11 @@ Tratando de mantenerme al día con el trabajo de FROST DKG de Blockstream Resear
 Colaborando con personas increíbles para adaptarnos a este mundo que evoluciona tan rápido, ¡no te pierdas en el olvido!
 
 ## Servidor XMPP y chat web
-Tenemos nuestro propio servidor XMPP con chat web, posible gracias a un increíble activista del internet abierto que generosamente nos donó espacio en un servidor gratuito. ¡Mucho amor y gratitud a quienes mantienen viva la web abierta!
+Tenemos nuestro propio servidor XMPP con chat web, posible gracias a un increíble activista del internet abierto que generosamente nos donó espacio en un servidor gratuito. ¡Mucho amor y gratitud a quienes mantienen viva la web libre!
 
 - [xmpp.lat](https://www.xmpp.lat)
 - [prosody-webchat](https://github.com/defconradio/prosody-webchat)
 
 última actualización: 2026-12-17
+
+P.D.: Hoy es un día triste. Anna's Archive cerró hoy, pero [welib otro día](https://welib.gl).
