@@ -14,6 +14,14 @@ pull request. The required status checks (`axe-core` and
 `quality-gate / quality-gate`) are enforced by the repository ruleset — see
 [`docs/ruleset.json`](docs/ruleset.json).
 
+### CI triggers
+
+[Agent Orchestration](.github/workflows/orchestration.yml) and
+[Durable State Handoff](.github/workflows/durable-state.yml) run automatically
+on pull requests to `master`. To run either on a branch without opening a PR,
+select it under **Actions → Run workflow**. This static site has no iOS build
+or macOS runner.
+
 ## GH-600 Domain Status
 
 | Domain | Status | Repository evidence |
